@@ -35,7 +35,9 @@ export class Boat {
   near: () => THREE.Vector3 = () => this.homes[0]; armor = 0; private away = 0; get max() { return B.hp + this.armor; }
   /** De volta a um porto: recomeco, naufragio ou encalhe. */
   restart() { this.armor = 0; this.reset(this.homes[0]); }
-  reset(to?: THREE.Vector3) { const n = this.near(); this.pos.copy(to ?? this.homes.reduce((a, b) => b.distanceTo(n) < a.distanceTo(n) ? b : a)); this.h = Math.PI; this.away = 0; this.rev++; this.speed = this.vx = this.vz = this.inv = this.dead = this.stuck = 0; this.hp = this.max; this.alive = this.g.visible = true; this.mounted = false; this.place(); }
+  reset(to?: THREE.Vector3) { const n = this.near(); this.pos.copy(to ?? this.homes.reduce((a, b) => b.distanceTo(n) < a.distanceTo(n) ? b : a)); this.h = Math.PI; this.away = 0; this.rev++; this.speed = this.vx = this.vz = this.inv = this.dead = this.stuck = 0; this.hp = this.max; this.alive = this.g.visible = true; this.mounted = false; this.hold(); this.place(); }
+  /** Alvo da rede = onde estou: ao trocar de piloto o barco nao salta. */
+  private hold() { this.net4 = [this.pos.x, this.pos.z, this.h, this.speed]; }
   private place() { this.ph.moveBox(this.col, this.pos.x, this.pos.y + (this.alive && !this.mounted ? .15 : -50), this.pos.z, this.h); }
   hurt(d: number, fx: number, fz: number) { if (!this.alive || this.inv > 0 || !this.mounted) return; this.hp -= d; this.inv = 1.1; this.flash = .12; const dx = this.pos.x - fx, dz = this.pos.z - fz, l = Math.hypot(dx, dz) || 1; this.push(dx / l * 8, dz / l * 8); this.onPush(this.vx, this.vz); this.onHurt(); if (this.hp <= 0) { this.alive = false; this.g.visible = false; this.dead = B.respawn; this.onBreak(); this.mounted = false; this.place(); } }
   /** drive = este aparelho conduz; rule = este aparelho manda no mundo. */
@@ -48,7 +50,7 @@ export class Boat {
       for (const o of this.obs) { const dx = x - o[0], dz = z - o[1], d = Math.hypot(dx, dz) || 1; if (d < o[2]) { this.pos.x += dx / d * (o[2] - d); this.pos.z += dz / d * (o[2] - d); hit = true; } } }
     if (hit) this.speed *= Math.exp(-7 * dt); const lim = seaLimit(this.pos.x, this.pos.z); if (lim.over > 0) { this.pos.x += lim.nx * lim.over; this.pos.z += lim.nz * lim.over; }
     const L = levelAt(this.pos.x, this.pos.z), H = heightAt(this.pos.x, this.pos.z); this.pos.y = Math.max(L, H + .25); this.stuck = H > L - .3 ? this.stuck + dt : 0; if (this.stuck > 2.5) { const c = [...this.crew], k = this.captain; this.reset(); this.crew = c; this.captain = k; } // encalhou na mare: volta ao pier
-    this.roll = THREE.MathUtils.damp(this.roll, -turn * this.speed * .016, 6, dt); this.foam(dt); this.place();
+    this.roll = THREE.MathUtils.damp(this.roll, -turn * this.speed * .016, 6, dt); this.foam(dt); this.hold(); this.place();
   }
   muzzle(to: THREE.Vector3 | null, out: THREE.Vector3) { this.aim = to ? Math.atan2(to.x - this.pos.x, to.z - this.pos.z) - this.h : 0; this.recoil = 1; const a = this.h + this.aim; return out.set(this.pos.x + Math.sin(this.h) * 1.3 + Math.sin(a) * 1, this.pos.y + 1.15, this.pos.z + Math.cos(this.h) * 1.3 + Math.cos(a) * 1); }
   view(dt: number) { this.recoil = THREE.MathUtils.damp(this.recoil, 0, 9, dt); this.g.position.set(this.pos.x, this.pos.y - .1 + Math.sin(this.t * 1.6) * .06, this.pos.z); this.g.rotation.set(-Math.min(.13, this.speed * .011) + Math.sin(this.t * 1.3) * .02, this.h, this.roll + Math.sin(this.t * 1.1) * .03); this.cannon.rotation.y = this.aim; this.cannon.position.z = .98 - this.recoil * .18; this.hull.material = this.flash > 0 ? this.a.flash : this.a.material; }

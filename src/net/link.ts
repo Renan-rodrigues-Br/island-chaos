@@ -57,7 +57,7 @@ export class Link {
   private state(d: Record<string, unknown>) {
     const g = this.g, first = d.r !== this.round; if (first) { this.round = d.r as number; this.cmds = []; g.joinRound(d.r as number, d.mode as Mode, d.seed as number); }
     g.coins = d.co as number; g.chests = d.ch as number; g.pickups.sync(d.pk as [number[], number[], number]); g.loot.sync(d.lo as [number[], (string | number)[][]]); g.nodes.sync(d.no as number[]); g.builds.sync(d.bu as number[][]); g.fires.sync(d.fi as number[][]); unbag(g.stash, d.st as number[]); g.boat.armor = d.ar as number; g.pirates.syncSlow(d.pi as number[][]);
-    for (const a of d.me as unknown[][]) { const [id, bg, sp, pt, ki, ack, x, y, z] = a as [string, number[], ...number[]], m = g.members.get(id); if (!m) continue; const s = m.state; unbag(s.bag, bg); s.spear = !!sp; s.points = pt; s.kills = ki; m.ack = ack; if (id === g.myId) { this.seq = Math.max(this.seq, ack); if (first && y > -40 && ack > 0) g.player.teleport(x, z, y + .1); } }
+    for (const a of d.me as unknown[][]) { const [id, bg, sp, pt, ki, ack, x, y, z] = a as [string, number[], ...number[]], m = g.members.get(id); if (!m) continue; const s = m.state; unbag(s.bag, bg); s.spear = !!sp; s.points = pt; s.kills = ki; m.ack = ack; if (id === g.myId) { this.seq = Math.max(this.seq, ack); if (first && y > -40) g.player.teleport(x, z, y + .1); } }
     g.setOver(d.over as 'win' | 'lost' | null);
   }
   /** Virou anfitriao: segue numerando a partir do que ja foi aplicado. */

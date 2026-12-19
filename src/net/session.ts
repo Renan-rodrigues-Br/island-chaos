@@ -22,11 +22,12 @@ export class Session {
   async join(code: string, name: string) { if (!(await this.enter(code.toUpperCase(), name))) { this.leave(); throw new Error('none'); } }
   /** Conecta e diz oi; true se ja havia um anfitriao. */
   private async enter(code: string, name: string) {
-    this.leave(); this.code = code; this.timer = window.setInterval(() => this.tick(), 500); this.tr = await connect(code, this.id); this.role = 'client'; this.host = ''; this.epoch = 0; this.full = false; this.tr.onMsg = s => { try { const m = JSON.parse(s) as Msg; if (m && typeof m.k === 'string' && typeof m.i === 'string' && m.i !== this.id) this.get(m); } catch { /* lixo na rede */ } };
+    this.leave(); this.code = code; this.timer = window.setInterval(() => this.tick(), 500); addEventListener('pagehide', this.gone); this.tr = await connect(code, this.id); this.role = 'client'; this.host = ''; this.epoch = 0; this.full = false; this.tr.onMsg = s => { let m: Msg; try { m = JSON.parse(s) as Msg; } catch { return; } if (m && typeof m.k === 'string' && typeof m.i === 'string' && m.i !== this.id) try { this.get(m); } catch (e) { console.error('rede', m.k, e); } };
     for (let t = 0; t < 10 && !this.seats.some(s => s.id === this.id); t++) { if (t % 3 === 0) this.raw({ k: 'hi', name }); await new Promise(r => setTimeout(r, 250)); if (this.full) { this.leave(); throw new Error('full'); } } return this.host !== '';
   }
   private full = false;
-  leave() { clearInterval(this.timer); this.idle.clear(); if (this.tr) { if (this.role === 'host' && this.others) this.handOver(); this.raw({ k: 'bye' }); const t = this.tr; setTimeout(() => t.close(), 150); } this.tr = null; this.role = 'solo'; this.host = ''; this.seats = []; this.seen.clear(); this.started = false; this.epoch = 0; }
+  private gone = () => { if (!this.tr) return; if (this.role === 'host' && this.started) this.onHidden(); this.raw({ k: 'bye' }); };
+  leave() { clearInterval(this.timer); removeEventListener('pagehide', this.gone); this.idle.clear(); if (this.tr) { if (this.role === 'host' && this.others) this.handOver(); this.raw({ k: 'bye' }); const t = this.tr; setTimeout(() => t.close(), 150); } this.tr = null; this.role = 'solo'; this.host = ''; this.seats = []; this.seen.clear(); this.started = false; this.epoch = 0; }
   private get(m: Msg) {
     const now = performance.now();
     if (m.k === 'hi') { if (this.role === 'host') this.admit(m.i, String(m.name ?? '').slice(0, 14)); return; }
@@ -50,7 +51,7 @@ export class Session {
   push() { if (this.role !== 'host') return; this.tr?.listen(this.seats.filter(s => s.on && s.id !== this.id).map(s => s.id)); this.raw({ k: 'seats', s: this.seats, on: this.started }); this.onSeats(); }
   private rule(why: 'lost' | 'hand') { const old = this.host; this.role = 'host'; this.host = this.id; const now = performance.now(); for (const s of this.seats) if (s.id !== this.id && s.on) this.seen.set(s.id, now); if (why === 'lost' && old !== this.id) { const s = this.seats.find(q => q.id === old); if (s) s.on = false; } this.onRole('host', why); if (why === 'lost' && old !== this.id) this.onGone(old); this.push(); }
   /** Passa o comando ja (aba escondida ou saida). */
-  handOver() { const t = this.seats.filter(s => s.on && s.id !== this.id && !this.idle.has(s.id)).sort((a, b) => a.n - b.n)[0]; if (!t || this.role !== 'host') return false; this.raw({ k: 'hand', to: t.id }); this.epoch++; this.role = 'client'; this.host = t.id; this.heard = performance.now(); this.onRole('client', 'yield'); return true; }
+  handOver() { const t = this.seats.filter(s => s.on && s.id !== this.id && !this.idle.has(s.id) && performance.now() - (this.seen.get(s.id) ?? 0) < 2500).sort((a, b) => a.n - b.n)[0]; if (!t || this.role !== 'host') return false; this.raw({ k: 'hand', to: t.id }); this.epoch++; this.role = 'client'; this.host = t.id; this.heard = performance.now(); this.onRole('client', 'yield'); return true; }
   tick() {
     if (!this.tr || this.role === 'solo') return; const now = performance.now();
     if (this.role === 'host') { for (const s of this.seats) if (s.on && s.id !== this.id && now - (this.seen.get(s.id) ?? now) > 6000) this.drop(s.id); if (now - this.beat > 2000) { this.beat = now; this.push(); } if (document.hidden && this.started && this.others) this.onHidden(); return; }
