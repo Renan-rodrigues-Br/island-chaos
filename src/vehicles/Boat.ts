@@ -1,0 +1,41 @@
+import * as THREE from 'three';
+import type { Assets } from '../core/Assets';
+import type { Physics } from '../physics/Physics';
+import { CONFIG } from '../data/config';
+import { heightAt } from '../world/height';
+import { seaLimit } from '../world/bounds';
+import { levelAt } from '../world/sea';
+const B = CONFIG.boat;
+/** Barco com direcao simplificada: aponta para onde o jogador empurra. */
+export class Boat {
+  pos = new THREE.Vector3(); h = Math.PI; speed = 0; hp: number = B.hp; alive = true; mounted = false; g = new THREE.Group(); inv = 0; private cannon: THREE.Object3D; private t = 0; private roll = 0; private wake = 0; private dead = 0; private stuck = 0; private aim = 0; private col; private vx = 0; private vz = 0; private hull: THREE.Mesh; private flash = 0; private recoil = 0;
+  onBreak: () => void = () => {}; onHurt: () => void = () => {}; onWake: (x: number, y: number, z: number) => void = () => {};
+  constructor(scene: THREE.Scene, private a: Assets, private ph: Physics, private homes: THREE.Vector3[], private obs: [number, number, number][]) {
+    this.hull = a.mesh('boat'); this.cannon = a.mesh('cannon'); this.cannon.position.set(0, .42, .98); this.cannon.scale.setScalar(.85);
+    const mask = new THREE.Mesh(a.geo('boatMask'), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })); mask.renderOrder = 20; // tampa invisivel: a agua nunca aparece dentro do barco
+    this.g.add(this.hull, this.cannon, mask); this.g.scale.setScalar(B.scale); this.g.rotation.order = 'YXZ'; scene.add(this.g); this.col = ph.kinematicBox(.95, .45, 2.1); this.restart();
+  }
+  /** Porto mais perto de quem precisa dele. */
+  near: () => THREE.Vector3 = () => this.homes[0]; armor = 0; private away = 0; get max() { return B.hp + this.armor; }
+  /** De volta a um porto: recomeco, naufragio ou encalhe. */
+  restart() { this.armor = 0; this.reset(this.homes[0]); }
+  reset(to?: THREE.Vector3) { const n = this.near(); this.pos.copy(to ?? this.homes.reduce((a, b) => b.distanceTo(n) < a.distanceTo(n) ? b : a)); this.h = Math.PI; this.away = 0; this.speed = this.vx = this.vz = this.inv = this.dead = this.stuck = 0; this.hp = this.max; this.alive = this.g.visible = true; this.mounted = false; this.sync(); }
+  private sync() { this.ph.moveBox(this.col, this.pos.x, this.pos.y + (this.alive && !this.mounted ? .15 : -50), this.pos.z, this.h); }
+  hurt(d: number, fx: number, fz: number) { if (!this.alive || this.inv > 0 || !this.mounted) return; this.hp -= d; this.inv = 1.1; this.flash = .12; const dx = this.pos.x - fx, dz = this.pos.z - fz, l = Math.hypot(dx, dz) || 1; this.vx = dx / l * 8; this.vz = dz / l * 8; this.onHurt(); if (this.hp <= 0) { this.alive = false; this.g.visible = false; this.dead = B.respawn; this.onBreak(); this.sync(); } }
+  step(dt: number, ix: number, iz: number) {
+    this.t += dt; this.inv -= dt; this.flash -= dt; if (!this.alive) { if ((this.dead -= dt) <= 0) this.reset(); return; }
+    const m = this.mounted ? Math.min(1, Math.hypot(ix, iz)) : 0; let turn = 0; if (m > .1) { let f = Math.atan2(ix, iz) - this.h; f = Math.atan2(Math.sin(f), Math.cos(f)); turn = THREE.MathUtils.clamp(f * 3, -B.turn, B.turn); this.h += turn * dt; const want = B.speed * m * Math.max(.15, Math.cos(f)); this.speed += THREE.MathUtils.clamp(want - this.speed, -B.accel * dt, B.accel * dt); } else this.speed *= Math.exp(-1.3 * dt);
+    const s = Math.sin(this.h), c = Math.cos(this.h); this.pos.x += (s * this.speed + this.vx) * dt; this.pos.z += (c * this.speed + this.vz) * dt; this.vx *= Math.exp(-3 * dt); this.vz *= Math.exp(-3 * dt); let hit = false;
+    for (const [f, w] of [[2.3, 0], [1.1, .9], [1.1, -.9], [-1.1, .9], [-1.1, -.9], [-2.2, 0]]) { const x = this.pos.x + s * f + c * w, z = this.pos.z + c * f - s * w, over = heightAt(x, z) - levelAt(x, z) + .42; if (over > 0) { const e = .5, gx = heightAt(x - e, z) - heightAt(x + e, z), gz = heightAt(x, z - e) - heightAt(x, z + e), l = Math.hypot(gx, gz) || 1, k = Math.min(over * 1.4, .16); this.pos.x += gx / l * k; this.pos.z += gz / l * k; hit = true; }
+      for (const o of this.obs) { const dx = x - o[0], dz = z - o[1], d = Math.hypot(dx, dz) || 1; if (d < o[2]) { this.pos.x += dx / d * (o[2] - d); this.pos.z += dz / d * (o[2] - d); hit = true; } } }
+    if (hit) this.speed *= Math.exp(-7 * dt); const lim = seaLimit(this.pos.x, this.pos.z); if (lim.over > 0) { this.pos.x += lim.nx * lim.over; this.pos.z += lim.nz * lim.over; } this.away = !this.mounted && this.pos.distanceTo(this.near()) > 70 ? this.away + dt : 0; if (this.away > 12) this.reset();
+    const L = levelAt(this.pos.x, this.pos.z), H = heightAt(this.pos.x, this.pos.z); this.pos.y = Math.max(L, H + .25); this.stuck = H > L - .3 ? this.stuck + dt : 0; if (this.stuck > 2.5) { const on = this.mounted; this.reset(); this.mounted = on; } // encalhou na mare: volta ao pier
+    this.roll = THREE.MathUtils.damp(this.roll, -turn * this.speed * .016, 6, dt); this.wake -= dt * Math.abs(this.speed); if (this.wake <= 0 && this.speed > 2) { this.wake = .9; this.onWake(this.pos.x - s * 2.3, this.pos.y + .08, this.pos.z - c * 2.3); } this.sync();
+  }
+  muzzle(to: THREE.Vector3 | null, out: THREE.Vector3) { this.aim = to ? Math.atan2(to.x - this.pos.x, to.z - this.pos.z) - this.h : 0; this.recoil = 1; const a = this.h + this.aim; return out.set(this.pos.x + Math.sin(this.h) * 1.3 + Math.sin(a) * 1, this.pos.y + 1.15, this.pos.z + Math.cos(this.h) * 1.3 + Math.cos(a) * 1); }
+  view(dt: number) { this.recoil = THREE.MathUtils.damp(this.recoil, 0, 9, dt); this.g.position.set(this.pos.x, this.pos.y - .1 + Math.sin(this.t * 1.6) * .06, this.pos.z); this.g.rotation.set(-Math.min(.13, this.speed * .011) + Math.sin(this.t * 1.3) * .02, this.h, this.roll + Math.sin(this.t * 1.1) * .03); this.cannon.rotation.y = this.aim; this.cannon.position.z = .98 - this.recoil * .18; this.hull.material = this.flash > 0 ? this.a.flash : this.a.material; }
+  /** Ponto onde o capitao fica em pe. */
+  seat(out: THREE.Vector3) { return out.set(this.pos.x - Math.sin(this.h) * .35, this.g.position.y + .28, this.pos.z - Math.cos(this.h) * .35); }
+  /** Lugar seco mais proximo para descer; se nao houver, desce na agua. */
+  exit(dock: THREE.Vector3): [number, number, number] { if (Math.abs(this.pos.x - dock.x) < 5 && this.pos.z < dock.z + 3 && this.pos.z > dock.z - 11) return [dock.x, dock.y + .1, Math.min(this.pos.z, dock.z - 1)]; for (let r = 2; r < 7.6; r += .6) for (let i = 0; i < 16; i++) { const a = this.h + i * .3927, x = this.pos.x + Math.sin(a) * r, z = this.pos.z + Math.cos(a) * r, h = heightAt(x, z); if (h > levelAt(x, z) + .1 && h < levelAt(x, z) + 2.5) return [x, h + .1, z]; } return [this.pos.x + Math.cos(this.h) * 1.9, this.pos.y - .5, this.pos.z - Math.sin(this.h) * 1.9]; }
+}

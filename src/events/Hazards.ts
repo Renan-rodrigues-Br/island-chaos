@@ -1,0 +1,30 @@
+import * as THREE from 'three';
+import type { Assets } from '../core/Assets';
+import { heightAt, slopeAt } from '../world/height';
+import { levelAt } from '../world/sea';
+import type { Api, Target } from '../gameplay/world-api';
+interface Mark { on: boolean; bolt: boolean; x: number; z: number; y: number; t: number; T: number; ring: THREE.Mesh; fill: THREE.Mesh; rock: THREE.Mesh; show: number }
+interface Pool { on: boolean; x: number; z: number; y: number; r: number; t: number; m: THREE.Mesh }
+/** Perigos que caem do ceu. Todo impacto tem marca vermelha que se fecha antes: sempre da para sair. */
+export class Hazards {
+  marks: Mark[] = []; pools: Pool[] = []; private bolts: { m: THREE.Mesh; t: number }[] = []; private t = 0; private lavaM: THREE.ShaderMaterial; flash = 0; targets: Target[] = [];
+  constructor(scene: THREE.Scene, a: Assets, private api: Api) {
+    this.lavaM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float t;varying vec2 v;void main(){float r=length(v),a=sin(v.x*7.+t*2.+sin(v.y*6.-t))*cos(v.y*7.-t*1.4),e=r+.07*a;vec3 c=mix(vec3(.95,.22,.04),vec3(1.,.72,.16),smoothstep(-.2,.75,a));c=mix(c,vec3(.22,.08,.07),smoothstep(.74,.92,e));gl_FragColor=vec4(c,1.-smoothstep(.92,1.,e));}' });
+    const ring = new THREE.RingGeometry(.88, 1, 36).rotateX(-Math.PI / 2), disc = new THREE.CircleGeometry(1, 36).rotateX(-Math.PI / 2), hot = new THREE.MeshStandardMaterial({ color: '#4a3230', emissive: '#ff4a10', emissiveIntensity: .75, flatShading: true }), grid = new THREE.CircleGeometry(1, 40, 0).rotateX(-Math.PI / 2);
+    for (let i = 0; i < 16; i++) { const mk = (g: THREE.BufferGeometry, o: number) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ff2d20', transparent: true, opacity: o, depthWrite: false, depthTest: false })); m.renderOrder = 1; m.visible = false; scene.add(m); return m; }; const rock = new THREE.Mesh(a.geo(i % 2 ? 'rockA' : 'rockB'), hot); rock.visible = false; rock.castShadow = true; scene.add(rock); this.marks.push({ on: false, bolt: false, x: 0, z: 0, y: 0, t: 0, T: 1, ring: mk(ring, .95), fill: mk(disc, .35), rock, show: 0 }); }
+    for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(grid, this.lavaM); m.visible = false; scene.add(m); this.pools.push({ on: false, x: 0, z: 0, y: 0, r: 1, t: 0, m }); }
+    for (let i = 0; i < 3; i++) { const R = [.3, -.5, .4, -.2, .35, 0], pts = R.map((x, k) => new THREE.Vector3(x * (k === 5 ? 0 : 1.6), 22 - k * 4.4, 0)), m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 25, .13, 4), new THREE.MeshBasicMaterial({ color: '#f4fbff', fog: false })); m.visible = false; scene.add(m); this.bolts.push({ m, t: 0 }); }
+  }
+  strike(x: number, z: number, T: number, bolt: boolean) { const m = this.marks.find(q => !q.on && q.show <= 0); if (!m) return; Object.assign(m, { on: true, bolt, x, z, T, t: T, y: Math.max(heightAt(x, z), levelAt(x, z)) }); }
+  lava(x: number, z: number, r: number, t: number) { const p = this.pools.find(q => !q.on); if (!p) return; Object.assign(p, { on: true, x, z, r, t, y: heightAt(x, z) }); const e = r * .6, n = new THREE.Vector3(heightAt(x - e, z) - heightAt(x + e, z), 2 * e, heightAt(x, z - e) - heightAt(x, z + e)).normalize(); p.m.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, n); p.m.position.set(x, p.y + .07, z); }
+  step(dt: number) {
+    const A = this.api; for (const m of this.marks) { m.show -= dt; if (!m.on || (m.t -= dt) > 0) continue; m.on = false; const R = m.bolt ? 2 : 1.75, hidden = A.players.map(p => A.covered(p.pos, m.bolt, true)), roof = A.strike(m.x, m.z, R, m.bolt), wet = levelAt(m.x, m.z) > heightAt(m.x, m.z) + .1; A.shake(.22); if (m.bolt) { A.snd.thunder(); this.flash = 1; const b = this.bolts.find(q => q.t <= 0); if (b) { b.t = .22; b.m.position.set(m.x, m.y, m.z); } A.fx.burst(m.x, m.y + .2, m.z, 12, '#dff4ff', { sp: 5, up: 4, s: .13, life: .4 }); } else { A.snd.slam(); A.fx.burst(m.x, m.y + .3, m.z, 14, wet ? '#e6ffff' : '#ff8a3a', { sp: 4.5, up: 5.5, s: .2, g: 11, life: .7 }); if (!wet && !roof && slopeAt(m.x, m.z) < .5) this.lava(m.x, m.z, 1.5, 7); }
+      for (const [i, p] of A.players.entries()) { if (!p.alive || hidden[i] || Math.hypot(p.pos.x - m.x, p.pos.z - m.z) > R || Math.abs(p.pos.y - m.y) > 3) continue; if (p.aboard) A.boat.hurt(1, m.x, m.z); else A.hurt(p.id, 1, m.x, m.z); } for (const t of this.targets) if (t.alive && Math.hypot(t.pos.x - m.x, t.pos.z - m.z) < R && Math.abs(t.pos.y - m.y) < 3) t.hurt(2, m.x, m.z); }
+    for (const p of this.pools) { if (!p.on) continue; if ((p.t -= dt) <= 0 || levelAt(p.x, p.z) > p.y + .1) { p.on = false; continue; } for (const q of A.players) if (q.alive && !q.aboard && q.grounded && Math.hypot(q.pos.x - p.x, q.pos.z - p.z) < p.r * .88 && Math.abs(q.pos.y - p.y) < 1.3) A.hurt(q.id, 1, p.x, p.z, 7); }
+  }
+  view(dt: number) {
+    this.t += dt; this.lavaM.uniforms.t.value = this.t; this.flash = Math.max(0, this.flash - dt * 3.5); for (const m of this.marks) { const k = 1 - m.t / m.T, R = m.bolt ? 2 : 1.75; m.ring.visible = m.fill.visible = m.on; if (m.on) { m.ring.position.set(m.x, m.y + .1, m.z); m.fill.position.copy(m.ring.position); m.ring.scale.setScalar(R); m.fill.scale.setScalar(Math.max(.05, R * k)); } m.rock.visible = m.on && !m.bolt && m.t < .85; if (m.rock.visible) { m.rock.position.set(m.x + m.t * 5, m.y + m.t * 26, m.z - m.t * 3); m.rock.rotation.set(this.t * 5, this.t * 4, 0); } }
+    for (const p of this.pools) { p.m.visible = p.on; if (p.on) p.m.scale.setScalar(p.r * Math.min(1, p.t * 1.2)); } for (const b of this.bolts) { b.t -= dt; b.m.visible = b.t > 0 && Math.floor(b.t * 30) % 3 !== 0; }
+  }
+  clear() { for (const m of this.marks) { m.on = false; m.show = 0; } for (const p of this.pools) p.on = false; this.flash = 0; }
+}
