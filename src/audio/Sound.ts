@@ -2,9 +2,11 @@
 export class Sound {
   private c?: AudioContext; private out?: GainNode; private sea?: GainNode; muted = false; /** volume do proximo som (distancia) */ gain = 1; private active = true; private combo = 0; private last = 0;
   unlock() { try { if (!this.c) { this.c = new AudioContext(); this.out = this.c.createGain(); this.out.connect(this.c.destination); this.ocean(); this.apply(); } if (this.c.state === 'suspended' && this.active) void this.c.resume(); } catch { /* sem audio */ } }
+  /** silencio pedido pelo site (CrazyGames): vale mais que o botao do jogo */ siteMute = false;
+  setSite(m: boolean) { this.siteMute = m; this.apply(); }
   setMuted(m: boolean) { this.muted = m; this.apply(); }
   setActive(a: boolean) { this.active = a; this.apply(); }
-  private apply() { if (this.c && this.out) this.out.gain.setTargetAtTime(this.muted || !this.active ? 0 : .8, this.c.currentTime, .05); }
+  private apply() { if (this.c && this.out) this.out.gain.setTargetAtTime(this.muted || this.siteMute || !this.active ? 0 : .8, this.c.currentTime, .05); }
   private noise(len: number) { const b = this.c!.createBuffer(1, len * this.c!.sampleRate, this.c!.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
   private ocean() { const c = this.c!, s = c.createBufferSource(); s.buffer = this.noise(3); s.loop = true; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; this.sea = c.createGain(); this.sea.gain.value = .035; const l = c.createOscillator(), g = c.createGain(); l.frequency.value = .13; g.gain.value = .02; l.connect(g).connect(this.sea.gain); l.start(); s.connect(f).connect(this.sea).connect(this.out!); s.start(); }
   private tone(f0: number, f1: number, d: number, v: number, type: OscillatorType = 'sine', at = 0) { if (!this.c) return; const c = this.c, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * this.gain, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(this.out!); o.start(t); o.stop(t + d + .02); }

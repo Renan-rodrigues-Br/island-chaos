@@ -1,0 +1,8 @@
+/** Nome mostrado a desconhecidos: so letras, numeros e espaco, e sem palavrao (pt, en, es). */
+const BAD = ['puta', 'puto', 'caralh', 'porra', 'merda', 'mierda', 'bosta', 'cacete', 'buceta', 'boceta', 'viado', 'veado', 'bicha', 'arrombad', 'foder', 'fodase', 'foda', 'piroca', 'punhet', 'xoxota', 'cuzao', 'vadia', 'vagabund', 'corno', 'estupr', 'rapist', 'fuck', 'shit', 'bitch', 'cunt', 'dick', 'cock', 'pussy', 'nigg', 'faggot', 'whore', 'slut', 'porn', 'penis', 'vagina', 'asshole', 'retard', 'nazi', 'hitler', 'mamada', 'pendej', 'cabron', 'verga', 'coño', 'culero', 'maricon', 'zorra', 'pinche', 'joder', 'chinga', 'sexo', 'sexy', 'xvideo', 'suicid'];
+const WHOLE = ['cu', 'kkk', 'pau', 'rola', 'fdp', 'pqp', 'vsf', 'sex', 'ass', 'kys', 'culo'];
+const LEET: Record<string, string> = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', $: 's', '@': 'a', '!': 'i' };
+const flat = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0134578$@!]/g, c => LEET[c]);
+export function isRude(s: string) { const f = flat(s), j = f.replace(/[^a-z]/g, ''), u = j.replace(/(.)\1+/g, '$1'), words = f.split(/[^a-z]+/); return BAD.some(b => { const q = flat(b); return j.includes(q) || u.includes(q.replace(/(.)\1+/g, '$1')); }) || words.some(w => WHOLE.includes(w)) || WHOLE.includes(j); }
+/** Nome limpo, ou '' quando nao serve. */
+export function cleanName(s: unknown, max = 14) { const t = String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim(); const c = [...t].slice(0, max).join('').trim(); return c && !isRude(c) ? c : ''; }

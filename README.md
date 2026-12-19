@@ -28,7 +28,11 @@ Jogo 3D de navegador: TypeScript, Three.js, Rapier 3D e Vite.
 ## Cooperativo (2 a 4 jogadores)
 Um aparelho, o anfitriao, manda no mundo (`Game.run`); cada aparelho so move o proprio boneco.
 - `src/net/session.ts`: sala, codigo, queda, volta e troca de anfitriao (mandato = `epoch`).
-- `src/net/transport.ts`: Supabase Realtime fora do Claude, capacidade `room` dentro dele, `?net=local` para testar em abas.
+- `src/net/transport.ts`: fora do Claude o Supabase so apresenta os jogadores e o jogo corre direto entre eles (WebRTC); quem tiver a rede bloqueada segue pelo Supabase. Dentro do Claude usa a capacidade `room`. `?net=local` testa em abas, `?p2p=0` forca o reserva. `Board` e o mural do "Jogar agora".
+- `PROTO` em `src/net/config.ts`: aumente quando mudar os pacotes, para versoes diferentes nao se misturarem.
+- `src/net/names.ts`: filtro de nomes. Frases prontas em `says` (`strings.ts`), cada um le no seu idioma.
+- `src/platform/crazy.ts`: SDK da CrazyGames (nome da conta, convite, sala, silenciar, desligar frases). So carrega no site deles.
+- Sala aberta: partida nova sozinha 12 s depois do fim.
 - `src/net/link.ts`: pacotes. Comandos tem numero, sao reenviados ate confirmar e executados uma vez so (item nao duplica).
 - `src/gameplay/Crew.ts`: membro (vida, mochila) e boneco dos outros.
 - `src/vehicles/Boat.ts`: 4 lugares (`crew`) e `captain`; o aparelho do capitao conduz, o anfitriao cuida da vida do barco.
@@ -37,7 +41,7 @@ Um aparelho, o anfitriao, manda no mundo (`Game.run`); cada aparelho so move o p
 - Nunca coloque a chave `service_role` do Supabase no jogo.
 
 ## Pendente
-Piratas (`src/enemies/Pirates.ts` e so o encaixe), partida rapida, frases rapidas, SDK da CrazyGames, conexao direta entre jogadores (WebRTC).
+Piratas (`src/enemies/Pirates.ts` e so o encaixe), anuncios e progresso na conta da CrazyGames, testes com o SDK real.
 
 ## Onde mexer
 

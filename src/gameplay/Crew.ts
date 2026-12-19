@@ -12,7 +12,7 @@ export { COLORS };
 export const F = { ground: 1, swim: 2, held: 4, dash: 8, aboard: 16, idle: 32 };
 /** Um jogador da partida, local ou remoto. `state` (vida, mochila, pontos) e sempre mantido pelo anfitriao. */
 export class Member {
-  readonly state: PlayerState; face = 0; flags = F.ground; atk = 0; thr = 0; /** ultimo comando ja executado */ ack = 0; /** segundos ate renascer; 0 = de pe */ dead = 0; on = true; /** segundos desde que caiu a conexao */ gone = 0; ready = false; /** segundos desde a ultima posicao recebida */ heard = 0; hinted = new Set<string>(); /** avisos a enviar so para ele */ mail: unknown[][] = []; avatar: Avatar | null = null;
+  readonly state: PlayerState; face = 0; flags = F.ground; atk = 0; thr = 0; /** ultimo comando ja executado */ ack = 0; /** segundos ate renascer; 0 = de pe */ dead = 0; on = true; /** segundos desde que caiu a conexao */ gone = 0; ready = false; /** hora da ultima frase */ said = -9999; /** segundos desde a ultima posicao recebida */ heard = 0; hinted = new Set<string>(); /** avisos a enviar so para ele */ mail: unknown[][] = []; avatar: Avatar | null = null;
   constructor(readonly id: PlayerId, public name: string, public color: number, readonly ref: PlayerRef, state?: PlayerState) { this.state = state ?? new PlayerState(id); }
   reset() { this.state.reset(); this.dead = this.atk = this.thr = 0; this.hinted.clear(); this.mail = []; this.flags = F.ground; }
 }

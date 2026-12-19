@@ -2,7 +2,7 @@
 export class Input {
   /** x,y ja no mundo (x = leste, y = sul); sx = lado na tela. */
   x = 0; y = 0; sx = 0; jumpHeld = false;
-  private jumpP = false; private dashP = false; private useP = false; private atkP = false; private thrP = false; private viewP = false; private eatP = false; private fireP = false; private menuP = false; private digit = 0; private bagP = false; turn = 0; private drag = 0; atkHeld = false;
+  private jumpP = false; private dashP = false; private useP = false; private atkP = false; private thrP = false; private viewP = false; private eatP = false; private fireP = false; private menuP = false; private digit = 0; private bagP = false; private sayP = false; turn = 0; private drag = 0; atkHeld = false;
   private keys = new Set<string>(); private ac = new AbortController(); private stick = { x: 0, y: 0 };
   onPause: () => void = () => {}; onTouch: () => void = () => {}; onKey: () => void = () => {};
   constructor() {
@@ -16,7 +16,7 @@ export class Input {
       if (e.code === 'Space') { this.jumpP = true; this.jumpHeld = true; }
       if (e.code.startsWith('Shift')) this.dashP = true;
       if (e.code === 'KeyE') this.useP = true;
-      if (e.code === 'KeyJ') { this.atkP = true; this.atkHeld = true; } if (e.code === 'KeyK' || e.code === 'KeyF') this.thrP = true; if (e.code === 'KeyV') this.viewP = true; if (e.code === 'KeyH') this.eatP = true; if (e.code === 'KeyG') this.fireP = true; if (e.code === 'KeyB') this.menuP = true; if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); this.bagP = true; } if (/^Digit[1-9]$/.test(e.code)) this.digit = +e.code[5];
+      if (e.code === 'KeyJ') { this.atkP = true; this.atkHeld = true; } if (e.code === 'KeyK' || e.code === 'KeyF') this.thrP = true; if (e.code === 'KeyV') this.viewP = true; if (e.code === 'KeyH') this.eatP = true; if (e.code === 'KeyG') this.fireP = true; if (e.code === 'KeyB') this.menuP = true; if (e.code === 'KeyT') this.sayP = true; if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); this.bagP = true; } if (/^Digit[0-9]$/.test(e.code)) this.digit = +e.code[5] || 10;
     }, o);
     addEventListener('keyup', e => { this.keys.delete(e.code); if (e.code === 'Space') this.jumpHeld = false; if (e.code === 'KeyJ') this.atkHeld = false; }, o);
     addEventListener('blur', () => this.clear(), o);
@@ -61,9 +61,10 @@ export class Input {
   takeEat() { const v = this.eatP; this.eatP = false; return v; }
   takeFire() { const v = this.fireP; this.fireP = false; return v; }
   takeMenu() { const v = this.menuP; this.menuP = false; return v; }
+  takeSay() { const v = this.sayP; this.sayP = false; return v; }
   takeBag() { const v = this.bagP; this.bagP = false; return v; }
   takeDigit() { const v = this.digit; this.digit = 0; return v; }
   takeDrag() { const v = this.drag; this.drag = 0; return v; }
-  clear() { this.menuP = this.bagP = false; this.digit = 0; this.eatP = this.fireP = this.atkP = this.thrP = this.viewP = this.atkHeld = false; this.drag = 0; this.keys.clear(); this.jumpP = this.dashP = this.useP = this.jumpHeld = false; this.stick.x = this.stick.y = 0; }
+  clear() { this.menuP = this.bagP = this.sayP = false; this.digit = 0; this.eatP = this.fireP = this.atkP = this.thrP = this.viewP = this.atkHeld = false; this.drag = 0; this.keys.clear(); this.jumpP = this.dashP = this.useP = this.jumpHeld = false; this.stick.x = this.stick.y = 0; }
   dispose() { this.ac.abort(); }
 }
