@@ -1,22 +1,23 @@
 import * as THREE from 'three';
 import type { Assets } from '../core/Assets';
-import type { Particles } from '../world/Particles';
+import type { Burster } from '../world/Particles';
 import type { Sound } from '../audio/Sound';
 import { heightAt } from '../world/height';
 import { levelAt } from '../world/sea';
 import type { Target } from './world-api';
-type Kind = 'coco' | 'ball' | 'ink';
+export type Kind = 'coco' | 'ball' | 'ink';
 interface Shot { on: boolean; k: Kind; p: THREE.Vector3; v: THREE.Vector3; m: THREE.Mesh; mark: THREE.Mesh }
 const G = 16;
 /** Cocos, tiros de canhao e tinta do polvo: uma reserva fixa com trajetoria em arco. */
 export class Projectiles {
   private s: Shot[] = []; private coco: THREE.BufferGeometry; private ink = new THREE.IcosahedronGeometry(.42, 2); private inkM = new THREE.MeshStandardMaterial({ color: '#2b1140', roughness: .25 }); private mat: THREE.Material;
-  onInk: (p: THREE.Vector3) => void = () => {};
-  constructor(scene: THREE.Scene, a: Assets, private fx: Particles, private snd: Sound) {
+  onInk: (p: THREE.Vector3) => void = () => {}; onFire: (k: Kind, from: THREE.Vector3, to: THREE.Vector3, t: number, by: string) => void = () => {};
+  constructor(scene: THREE.Scene, a: Assets, private fx: Burster, private snd: Sound) {
     this.coco = a.geo('coconut'); this.mat = a.material;
     for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(this.coco, a.material), mark = new THREE.Mesh(new THREE.RingGeometry(.72, 1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff3b30', transparent: true, opacity: .85, depthWrite: false })); m.castShadow = true; m.visible = mark.visible = false; scene.add(m, mark); this.s.push({ on: false, k: 'coco', p: m.position, v: new THREE.Vector3(), m, mark }); }
   }
-  fire(k: Kind, from: THREE.Vector3, to: THREE.Vector3, t: number) {
+  fire(k: Kind, from: THREE.Vector3, to: THREE.Vector3, t: number, by = '') { this.onFire(k, from, to, t, by); this.show(k, from, to, t); }
+  show(k: Kind, from: THREE.Vector3, to: THREE.Vector3, t: number) {
     const s = this.s.find(q => !q.on); if (!s) return; s.on = s.m.visible = true; s.k = k; s.p.copy(from); s.v.subVectors(to, from).divideScalar(t); s.v.y += .5 * G * t; s.m.geometry = k === 'ink' ? this.ink : this.coco; s.m.material = k === 'ink' ? this.inkM : this.mat; s.m.scale.setScalar(k === 'ball' ? 1.5 : 1.15);
     s.mark.visible = k === 'ink'; if (k === 'ink') { s.mark.position.set(to.x, Math.max(levelAt(to.x, to.z), heightAt(to.x, to.z)) + .12, to.z); s.mark.scale.setScalar(1.5); }
   }

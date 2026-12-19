@@ -4,17 +4,19 @@ import { CONFIG } from '../data/config';
 import { CAMP } from '../data/layout';
 import { heightAt, slopeAt } from '../world/height';
 import { levelAt } from '../world/sea';
-import type { Particles } from '../world/Particles';
+import type { Burster } from '../world/Particles';
 const F = CONFIG.survival;
 export interface Fire { id: number; on: boolean; x: number; z: number; y: number; left: number; cook: number[]; g: THREE.Group; flame: THREE.Mesh; raw: THREE.Mesh[]; done: THREE.Mesh[] }
 /** Fogueira do acampamento (so precisa acender) e as que o jogador monta. Agua e chuva apagam. */
 export class Fires {
   list: Fire[] = []; private light = new THREE.PointLight('#ff8a2a', 0, 8, 1.5); private t = 0; private smoke = 0; rain = false;
-  constructor(scene: THREE.Scene, a: Assets, private fx: Particles) {
+  constructor(scene: THREE.Scene, a: Assets, private fx: Burster) {
     scene.add(this.light); const geo = new THREE.ConeGeometry(.24, .85, 7).translate(0, .42, 0), m1 = new THREE.MeshBasicMaterial({ color: '#ffa02e' }), m2 = new THREE.MeshBasicMaterial({ color: '#fff0a0' });
     for (let i = 0; i < 4; i++) { const g = new THREE.Group(), flame = new THREE.Mesh(geo, m1), inn = new THREE.Mesh(geo, m2); inn.scale.setScalar(.55); inn.position.z = .13; flame.add(inn); flame.position.y = .12; g.add(a.mesh('campfire'), flame); const raw: THREE.Mesh[] = [], done: THREE.Mesh[] = []; for (let k = 0; k < 3; k++) for (const [n, l] of [['rawSkewer', raw], ['roast', done]] as const) { const s = a.mesh(n), q = k * 2.09 + .4; s.position.set(Math.cos(q) * .5, .42, Math.sin(q) * .5); s.rotation.set(Math.sin(q) * -.75, 0, Math.cos(q) * .75); g.add(s); l.push(s); } scene.add(g); this.list.push({ id: i, on: i === 0, x: CAMP.x, z: CAMP.z, y: heightAt(CAMP.x, CAMP.z), left: 0, cook: [], g, flame, raw, done }); }
   }
   reset() { this.list.forEach((f, i) => { f.on = i === 0; f.left = 0; f.cook = []; }); this.rain = false; }
+  net() { return this.list.filter(f => f.on).map(f => [f.id, Math.round(f.x * 10) / 10, Math.round(f.z * 10) / 10, Math.round(f.left * 10) / 10, ...f.cook.map(c => Math.round(c * 10) / 10)]); }
+  sync(a: number[][]) { for (const f of this.list) { const q = a.find(v => v[0] === f.id); f.on = !!q; if (!q) continue; f.x = q[1]; f.z = q[2]; f.y = heightAt(f.x, f.z); f.left = q[3]; f.cook = q.slice(4); } }
   near(p: THREE.Vector3, r = 2.1) { return this.list.find(f => f.on && Math.hypot(f.x - p.x, f.z - p.z) < r && Math.abs(f.y - p.y) < 1.5) ?? null; }
   canBuild(x: number, z: number) { return !this.rain && heightAt(x, z) > levelAt(x, z) + .3 && slopeAt(x, z) < .5 && this.list.every(f => !f.on || Math.hypot(f.x - x, f.z - z) > 3); }
   build(x: number, z: number) { const f = this.list.find((q, i) => i && !q.on) ?? this.list.slice(1).sort((a, b) => a.left - b.left)[0]; f.on = true; f.x = x; f.z = z; f.y = heightAt(x, z); f.cook = []; f.left = F.burn; return f; }

@@ -25,9 +25,12 @@ export class Storm implements IslandEvent {
   private gate(v: boolean) { for (const g of this.bars) { g.m.visible = v; g.m.position.set(g.x, BRIDGE.y, BRIDGE.z); this.ph.moveBox(g.b, g.x, v ? BRIDGE.y + .55 : -60, BRIDGE.z, 0); } }
   enter(p: Phase) { if (p === 'WARNING') { this.wind = this.rnd() * 6.283; this.api.snd.thunder(); } if (p === 'PREPARATION') { this.on = true; this.gate(true); this.api.snd.thunder(); } if (p === 'ACTIVE') { this.next = 1; this.rains(true); } if (p === 'RECOVERY') this.calm(); }
   private calm() { this.on = false; this.gate(false); this.rains(false); }
-  update(p: Phase, t: number, dt: number) {
+  net() { return [Math.round(this.wind * 100) / 100]; } sync(a: number[]) { if (a[0] !== undefined) this.wind = a[0]; }
+  ambient(p: Phase, t: number, dt: number) {
     const k = p === 'PREPARATION' ? t / T.preparation : p === 'ACTIVE' ? 1 : p === 'RECOVERY' ? Math.max(0, 1 - t / T.recovery) : 0, g = k * (.75 + .25 * Math.sin(t * 1.3)); weather.wx = Math.cos(this.wind) * T.wind * g; weather.wz = Math.sin(this.wind) * T.wind * g; weather.wave = 1 + k * 4;
-    for (const b of this.barrels) { const sp = 2.6 * g, x = b.x + Math.cos(this.wind) * sp * dt, z = b.z + Math.sin(this.wind) * sp * dt; if (heightAt(x, z) > .35 && slopeAt(x, z) < .9) { b.x = x; b.z = z; b.a += sp * dt / .33; } if (g > .4) for (const q of this.api.players) if (q.alive && q.grounded && Math.hypot(q.pos.x - b.x, q.pos.z - b.z) < .85 && Math.abs(q.pos.y - heightAt(b.x, b.z)) < 1) this.api.hurt(q.id, 1, b.x, b.z, 6); }
+    for (const b of this.barrels) { const sp = 2.6 * g, x = b.x + Math.cos(this.wind) * sp * dt, z = b.z + Math.sin(this.wind) * sp * dt; if (heightAt(x, z) > .35 && slopeAt(x, z) < .9) { b.x = x; b.z = z; b.a += sp * dt / .33; } if (g > .4) for (const q of this.api.locals) if (q.alive && q.grounded && Math.hypot(q.pos.x - b.x, q.pos.z - b.z) < .85 && Math.abs(q.pos.y - heightAt(b.x, b.z)) < 1) this.api.hurt(q.id, 1, b.x, b.z, 6); }
+  }
+  update(p: Phase, _t: number, dt: number) {
     if (p !== 'ACTIVE' || (this.next -= dt) > 0) return; this.next = T.every / this.api.heat() * (.7 + this.rnd() * .7); const q = this.api.players[Math.floor(this.rnd() * this.api.players.length)].pos, a = this.rnd() * 6.283, r = this.rnd() * (this.rnd() < .5 ? 3.5 : 10); this.hz.strike(q.x + Math.cos(a) * r, q.z + Math.sin(a) * r, T.mark, true);
   }
   safe(p: PlayerRef) { return this.api.covered(p.pos, true); }

@@ -29,11 +29,14 @@ export class Nodes {
   near(p: THREE.Vector3, d: number, climb = false) { let b: GNode | null = null, bd = d; for (const n of this.list) { if ((climb && (!n.top || n.off > 0)) || n.off > 0 || Math.abs(n.y - p.y) > 1.6) continue; const e = Math.hypot(n.x - p.x, n.z - p.z) - n.r; if (e < bd) { bd = e; b = n; } } return b; }
   /** Devolve true quando o recurso caiu. */
   hit(n: GNode, from: THREE.Vector3) {
-    const D = DEF[n.kind], A = this.api; n.hits++; n.shake = 1; A.snd.chop(); A.fx.burst(n.x, n.y + (n.top ? 2.6 : .9), n.z, 7, D.color, { sp: 1.8, up: 2.4, s: .13, g: 7, life: .7 }); if (n.hits < D.need) return false;
-    n.hits = 0; n.off = D.again; const dx = from.x - n.x, dz = from.z - n.z, l = Math.hypot(dx, dz) || 1, a0 = Math.atan2(dx / l, dz / l); let k = 0; for (const [kind, c] of D.drop) for (let i = 0; i < c; i++, k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .55; A.drop(kind, n.x + Math.sin(a) * (n.r + .9), n.z + Math.cos(a) * (n.r + .9)); } A.snd.land(9); return true;
+    const D = DEF[n.kind], A = this.api; n.hits++; n.shake = 1; A.at(n).chop(); A.fx.burst(n.x, n.y + (n.top ? 2.6 : .9), n.z, 7, D.color, { sp: 1.8, up: 2.4, s: .13, g: 7, life: .7 }); if (n.hits < D.need) return false;
+    n.hits = 0; n.off = D.again; const dx = from.x - n.x, dz = from.z - n.z, l = Math.hypot(dx, dz) || 1, a0 = Math.atan2(dx / l, dz / l); let k = 0; for (const [kind, c] of D.drop) for (let i = 0; i < c; i++, k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .55; A.drop(kind, n.x + Math.sin(a) * (n.r + .9), n.z + Math.cos(a) * (n.r + .9)); } A.at(n).land(9); return true;
   }
   picked(n: GNode) { n.off = DEF[n.kind].again; n.hits = 0; }
   step(dt: number) { for (const n of this.list) if (n.off > 0) n.off -= dt; }
   view(dt: number, t: number) { for (const n of this.list) { if (!n.g) continue; n.shake = Math.max(0, n.shake - dt * 3); if (n.kind === 'mango') n.g.rotation.z = Math.sin(t * 38) * n.shake * .05 + Math.sin(t * 1.1 + n.x) * .012; n.fruits.forEach((f, i) => { const s = n.off > 0 ? 0 : 1.25; f.scale.setScalar(THREE.MathUtils.damp(f.scale.x, s, 5, dt) + 1e-4); f.rotation.z = Math.sin(t * 2 + i) * .08; }); if (n.kind === 'crystal') n.g.scale.setScalar(THREE.MathUtils.damp(n.g.scale.x, n.off > 0 ? .45 : 1.25, 5, dt)); } }
   reset() { for (const n of this.list) { n.off = n.hits = 0; } }
+  inherit() { for (const n of this.list) if (n.off > 0) n.off = DEF[n.kind].again * .6; }
+  net() { return this.list.filter(n => n.off > 0).map(n => n.id); }
+  sync(off: number[]) { const s = new Set(off); for (const n of this.list) n.off = s.has(n.id) ? Math.max(n.off, 1) : 0; }
 }

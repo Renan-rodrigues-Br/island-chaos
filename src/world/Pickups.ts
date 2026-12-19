@@ -29,6 +29,8 @@ export class Pickups {
   near(p: THREE.Vector3, r: number) { return this.chests.find((c, i) => !c.open && (i < 3 ? c.pos.distanceTo(p) < r : this.prize && c.pos.distanceTo(p) < r + 3.4)) ?? null; }
   /** O bau do mar so aparece quando o polvo e derrotado. */
   prize = false;
+  net() { return [this.coins.flatMap((c, i) => c.got ? [i] : []), this.chests.map(c => +c.open), +this.prize]; }
+  sync(a: [number[], number[], number]) { const g = new Set(a[0]); this.coins.forEach((c, i) => { if (!g.has(i)) c.pop = 0; c.got = g.has(i); }); this.chests.forEach((c, i) => { c.open = !!a[1][i]; }); this.prize = !!a[2]; }
   reset() { this.prize = false; for (const c of this.coins) { c.got = false; c.pop = 0; } for (const c of this.chests) { c.open = false; c.a = 0; } }
   update(dt: number) {
     this.t += dt; const d = this.d; this.groups[3].visible = this.chests[3].beam.visible = this.prize; this.groups[3].position.y = -.1 + Math.sin(this.t * 1.7) * .12;

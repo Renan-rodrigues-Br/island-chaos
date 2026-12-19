@@ -5,8 +5,10 @@ import { CAMP, ISLE2, SPAWN } from '../data/layout';
 import { heightAt, slopeAt } from '../world/height';
 import { type Props, rng } from '../world/Props';
 import { levelAt } from '../world/sea';
+import { r1, r2, turn } from '../net/num';
 import type { Api, Target } from '../gameplay/world-api';
 type St = 'walk' | 'chase' | 'wind' | 'snap' | 'rest' | 'dig' | 'dead' | 'off';
+const ST: St[] = ['off', 'walk', 'chase', 'wind', 'snap', 'rest', 'dig', 'dead'];
 const TRY = [0, .45, -.45, .9, -.9, 1.4, -1.4, 2.1, -2.1];
 export class Crab implements Target {
   pos = new THREE.Vector3(); alive = true; hp = 2; r: number; cy: number; st: St = 'walk'; private t = 0; private yaw = 0; private tx = 0; private tz = 0; private ph: number; private flash = 0; private hide = 0; private kx = 0; private kz = 0; private calm = 0; private sx = 0; private sz = 0; private still = 0; private side = 0;
@@ -19,7 +21,7 @@ export class Crab implements Target {
   /** Sai da areia neste ponto (reposicao ou invasao). */
   emerge(x: number, z: number, hp: number, chase: boolean) { this.hx = x; this.hz = z; this.home(); this.hp = hp; this.alive = this.g.visible = true; this.hide = 1; this.st = chase ? 'chase' : 'walk'; this.api.fx.burst(x, this.pos.y + .2, z, 8, '#f1dfb4', { sp: 2, up: 3, s: .16, g: 9 }); }
   hurt(d: number, fx: number, fz: number) {
-    if (!this.alive || this.hide > .5) return; this.hp -= d; this.flash = .1; const dx = this.pos.x - fx, dz = this.pos.z - fz, l = Math.hypot(dx, dz) || 1, k = this.big ? 2.5 : 8; this.kx = dx / l * k; this.kz = dz / l * k; this.api.snd.hit(); this.calm = 0;
+    if (!this.alive || this.hide > .5) return; this.hp -= d; this.flash = .1; const dx = this.pos.x - fx, dz = this.pos.z - fz, l = Math.hypot(dx, dz) || 1, k = this.big ? 2.5 : 8; this.kx = dx / l * k; this.kz = dz / l * k; this.api.at(this.pos).hit(); this.calm = 0;
     if (this.st === 'wind' && !this.big) { this.st = 'rest'; this.t = .5; } if (this.st === 'walk') this.st = 'chase';
     if (this.hp <= 0) { this.alive = false; this.st = 'dead'; this.t = .9; this.api.drop('meat', this.pos.x, this.pos.z, this.big ? 4 : 1); this.api.fx.burst(this.pos.x, this.pos.y + .5, this.pos.z, this.big ? 26 : 12, '#ff8456', { sp: 3.5, up: 5, s: .16, g: 12, life: .8 }); this.api.score(this.big ? CONFIG.score.bigCrab : CONFIG.score.crab, this.pos.x, this.pos.y + 1, this.pos.z); }
   }
@@ -34,7 +36,7 @@ export class Crab implements Target {
     if (!wet) switch (this.st) {
       case 'walk': if (can && d < (this.raid ? 40 : B ? 9 : 6.5)) { this.st = 'chase'; this.still = 0; break; } if (Math.hypot(gx - this.pos.x, gz - this.pos.z) < .4) { if (this.t < 0) { for (let i = 0; i < 6; i++) { const a = this.api.rnd() * 6.283, r = this.api.rnd() * 4; this.tx = this.hx + Math.cos(a) * r; this.tz = this.hz + Math.sin(a) * r; if (this.ok(this.tx, this.tz)) break; } this.t = 1 + this.api.rnd() * 2.5; } } else sp = 1.1; break;
       case 'chase': if (!T.alive || (!this.raid && (!can || d > 12 || home > 13))) { this.st = 'walk'; this.tx = this.hx; this.tz = this.hz; break; } gx = p.x; gz = p.z; sp = B ? 2.5 : 3.1; if (d < reach && can) { this.st = 'wind'; this.t = B ? .65 : .5; } break;
-      case 'wind': if (this.t <= 0) { this.st = 'snap'; this.t = .18; this.api.snd.snap(); if (can && d < reach + .35) this.api.hurt(T.id, 1, this.pos.x, this.pos.z); } break;
+      case 'wind': if (this.t <= 0) { this.st = 'snap'; this.t = .18; this.api.at(this.pos).snap(); if (can && d < reach + .35) this.api.hurt(T.id, 1, this.pos.x, this.pos.z); } break;
       case 'snap': if (this.t <= 0) { this.st = 'rest'; this.t = B ? .8 : 1.1; } break;
       case 'rest': if (this.t <= 0) this.st = 'chase'; break;
     }
@@ -45,6 +47,14 @@ export class Crab implements Target {
     const tries = (this.st === 'chase' && d > reach) || (this.st === 'walk' && Math.hypot(this.tx - this.pos.x, this.tz - this.pos.z) > .5); if (tries && !wet) { this.still += dt; if (Math.hypot(this.pos.x - this.sx, this.pos.z - this.sz) > 1.1) { this.still = 0; this.sx = this.pos.x; this.sz = this.pos.z; } else if (this.still > 2.4) { this.still = 0; if (this.st === 'walk' && home < 5) { this.tx = this.pos.x; this.tz = this.pos.z; } else { this.st = 'dig'; this.t = .9; this.calm = 3; } } } else { this.still = 0; this.sx = this.pos.x; this.sz = this.pos.z; }
     const look = this.st === 'walk' ? go + Math.PI / 2 : Math.atan2(dx, dz) + (this.st === 'chase' ? .75 : 0); let f = look - this.yaw; f = Math.atan2(Math.sin(f), Math.cos(f)); this.yaw += f * Math.min(1, dt * 9); this.ph += dt * (2 + sp * 7);
   }
+  private nx = 0; private nz = 0; private na = 0;
+  net(): number[] | 0 { return this.st === 'off' || (this.st === 'dead' && !this.g.visible) ? 0 : [ST.indexOf(this.st), r1(this.pos.x), r1(this.pos.z), r2(this.yaw), this.hp]; }
+  sync(a: number[] | 0) {
+    if (!a) { this.alive = this.g.visible = false; this.st = this.raid ? 'off' : 'dead'; this.t = -1; return; } const st = ST[a[0]], fresh = !this.g.visible || (this.st === 'dead' && st !== 'dead'); if (a[4] < this.hp && !fresh) this.flash = .1; this.hp = a[4]; this.alive = st !== 'dead'; if (st !== this.st) this.t = st === 'dead' ? .9 : st === 'dig' ? .9 : .5; this.st = st; this.nx = a[1]; this.nz = a[2]; this.na = a[3];
+    if (fresh || Math.hypot(this.nx - this.pos.x, this.nz - this.pos.z) > 5) { this.pos.set(a[1], heightAt(a[1], a[2]), a[2]); this.yaw = a[3]; this.hide = fresh ? 1 : 0; this.g.visible = true; this.g.scale.setScalar(1); }
+  }
+  /** Entre um pacote e outro: desliza ate a posicao recebida. */
+  ghost(dt: number) { this.flash -= dt; this.t -= dt; if (!this.g.visible) return; if (this.st === 'dead') { this.g.scale.setScalar(Math.max(0, this.t / .9)); this.g.rotation.x += dt * 7; if (this.t <= 0) this.g.visible = false; return; } const k = Math.min(1, dt * 11), dx = (this.nx - this.pos.x) * k, dz = (this.nz - this.pos.z) * k; this.pos.x += dx; this.pos.z += dz; this.pos.y = heightAt(this.pos.x, this.pos.z); this.yaw = turn(this.yaw, this.na, dt * 11); this.ph += dt * 2 + Math.hypot(dx, dz) * 7; this.hide = THREE.MathUtils.damp(this.hide, this.st === 'dig' || levelAt(this.pos.x, this.pos.z) > this.pos.y + .7 ? 1 : 0, 6, dt); }
   view(dt: number) {
     if (!this.g.visible) return; const s = Math.sin(this.ph), P = this.p, w = this.st === 'wind', sn = this.st === 'snap'; this.g.position.set(this.pos.x, this.pos.y - this.hide * (this.big ? 2.4 : 1.1) + Math.abs(s) * .04, this.pos.z); if (this.st !== 'dead') this.g.rotation.set(0, this.yaw, 0);
     const L = (o: THREE.Object3D, x: number, y: number) => { o.rotation.x = THREE.MathUtils.damp(o.rotation.x, x, sn ? 40 : 14, dt); o.rotation.y = THREE.MathUtils.damp(o.rotation.y, y, sn ? 40 : 14, dt); };
@@ -62,5 +72,6 @@ export class Crabs {
   }
   /** Invasao: brotam perto de um jogador e vao atras dele. */
   invade(n: number, hp: number) { const q = this.api.players[Math.floor(this.api.rnd() * this.api.players.length)]; if (!q.alive || q.aboard || q.swimming) return false; let k = 0; for (const c of this.list) { if (k >= n) break; if (!c.raid || c.st !== 'off') continue; const s = spot(q.pos.x, q.pos.z, () => this.api.rnd(), 8, 13, () => true); if (!s) break; c.emerge(s[0], s[1], hp, true); k++; } return k > 0; }
+  net() { return this.list.map(c => c.net()); } sync(a: (number[] | 0)[]) { a.forEach((q, i) => this.list[i]?.sync(q)); } ghost(dt: number) { for (const c of this.list) c.ghost(dt); }
   step(dt: number) { for (const c of this.list) c.step(dt); } view(dt: number) { for (const c of this.list) c.view(dt); } reset() { for (const c of this.list) c.reset(); }
 }

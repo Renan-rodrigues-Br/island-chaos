@@ -25,4 +25,5 @@ export const CONFIG = {
   survival: { max: { wood: 20, flint: 15, leaf: 10, iron: 8, obsidian: 8, fruit: 6, raw: 6, roast: 6 }, campWood: 2, burn: 80, cookTime: 4.5, roastHeal: 2, fruitHeal: 1 },
   tsunami: { warning: 14, preparation: 14, hold: 6, recovery: 6, speed: 17, flood: 4.4, crest: 2.4 },
   spear: { damage: 2, range: .7 }, hullBonus: 4,
+  /** renascer (s) e tempo guardando a mochila de quem caiu a conexao */ coop: { respawn: 7, keep: 120 },
 } as const;

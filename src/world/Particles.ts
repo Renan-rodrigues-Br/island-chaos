@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+export type Burster = Pick<Particles, 'burst'>;
 /** Reserva fixa de particulas: nunca cria objetos durante o jogo. */
 export class Particles {
   private N = 240; private i = 0; private m: THREE.InstancedMesh; private d = new THREE.Object3D(); private c = new THREE.Color();

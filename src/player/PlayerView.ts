@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Assets } from '../core/Assets';
-import type { PlayerController } from './PlayerController';
 import { CONFIG } from '../data/config';
 const D = THREE.MathUtils.damp, HEIGHT = 2.0;
+/** O que a visao precisa saber do corpo: o jogador local ou um remoto. */
+export interface Body { facing: number; vel: { y: number }; speed: number; grounded: boolean; swimming: boolean; dashing: number }
 export interface Pose { aboard: boolean; dead: boolean; win: boolean; blink: boolean; roll: number }
 /** Personagem da Meshy com animacoes de esqueleto. Le o controlador, nunca o altera. */
 export class PlayerView {
   root = new THREE.Group(); stepCb: () => void = () => {}; private h: THREE.Object3D; private mix: THREE.AnimationMixer; private act: Record<string, THREE.AnimationAction> = {}; private w: Record<string, number> = {}; private hand!: THREE.Object3D; private oar: THREE.Mesh; private coco: THREE.Mesh; private blob: THREE.Mesh; private atk = 0; private thr = 0; private sq = 1; private sv = 0; private lean = 0; private step = 0; private slash: THREE.AnimationAction; private arc: THREE.Mesh; private q = new THREE.Quaternion(); private v = new THREE.Vector3(); private base = 1; private geos: THREE.BufferGeometry[] = []; private ghosts: THREE.Mesh[] = [];
-  constructor(private scene: THREE.Scene, a: Assets) {
-    const H = this.h = clone(a.hero.scene), mat = new THREE.MeshStandardMaterial({ map: a.hero.map, roughness: .8 }), ghost = new THREE.MeshBasicMaterial({ color: '#ffd23f', depthFunc: THREE.GreaterDepth, depthWrite: false }); const sk: THREE.SkinnedMesh[] = []; H.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sk.push(o as THREE.SkinnedMesh); if (/RightHand$/.test(o.name)) this.hand = o; });
+  constructor(private scene: THREE.Scene, a: Assets, tint?: string) {
+    const H = this.h = clone(a.hero.scene), mat = new THREE.MeshStandardMaterial({ map: a.hero.map, roughness: .8, color: tint ?? '#ffffff' }), ghost = new THREE.MeshBasicMaterial({ color: '#ffd23f', depthFunc: THREE.GreaterDepth, depthWrite: false }); const sk: THREE.SkinnedMesh[] = []; H.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sk.push(o as THREE.SkinnedMesh); if (/RightHand$/.test(o.name)) this.hand = o; });
     const bb = new THREE.Box3().setFromObject(H); this.base = HEIGHT / (bb.max.y - bb.min.y);
     for (const m of sk) { m.material = mat; m.castShadow = true; m.renderOrder = 3; m.frustumCulled = false; const g = new THREE.SkinnedMesh(m.geometry, ghost); g.bind(m.skeleton, m.bindMatrix); this.ghosts.push(g); g.renderOrder = 2; g.frustumCulled = false; m.parent!.add(g); g.position.copy(m.position); g.quaternion.copy(m.quaternion); g.scale.copy(m.scale); }
     this.root.add(H); scene.add(this.root); this.mix = new THREE.AnimationMixer(H);
@@ -24,7 +25,7 @@ export class PlayerView {
   /** Troca a arma da mao: remo ou lanca. */
   weapon(spear: boolean) { this.oar.geometry = this.geos[spear ? 1 : 0]; }
   squash(v: number) { this.sv = v; } attack() { this.atk = 1; } throwing() { this.thr = 1; } reset() { this.act.dead.reset().play().setEffectiveWeight(0); this.w.dead = 0; this.atk = this.thr = 0; }
-  update(c: PlayerController, pos: THREE.Vector3, dt: number, groundY: number, p: Pose) {
+  update(c: Body, pos: THREE.Vector3, dt: number, groundY: number, p: Pose) {
     const s = p.aboard ? 0 : c.speed, air = !c.grounded && !c.swimming && !p.aboard, dash = c.dashing > 0; this.root.position.copy(pos); this.atk = Math.max(0, this.atk - dt / .34); this.thr = Math.max(0, this.thr - dt / .34); const hit = Math.max(this.atk, this.thr);
     const on = p.dead ? 'dead' : p.win ? 'cheer' : p.aboard ? 'idle' : c.swimming ? 'swim' : air || dash ? 'jump' : s > 3.6 ? 'run' : s > .4 ? 'walk' : 'idle';
     for (const n in this.act) { if (n === 'slash') continue; this.w[n] = D(this.w[n], n === on ? 1 : 0, 14, dt); this.act[n].setEffectiveWeight(this.w[n] < .01 ? 0 : this.w[n]); }
@@ -37,5 +38,7 @@ export class PlayerView {
     this.coco.visible = this.thr > .55; if (this.coco.visible) this.hand.getWorldPosition(this.coco.position); const am = this.arc.material as THREE.MeshBasicMaterial; am.opacity = this.atk > 0 ? Math.sin(Math.min(1, (1 - this.atk) * 1.4) * Math.PI) * .75 : 0; this.arc.visible = am.opacity > .01; this.arc.position.set(pos.x, pos.y + .85, pos.z); this.arc.rotation.y = f - Math.PI / 2 - 1.25;
     this.blob.position.set(pos.x, groundY + .04, pos.z); this.blob.visible = !c.swimming && !p.aboard && groundY > -.6; this.blob.scale.setScalar(THREE.MathUtils.clamp(1 - (pos.y - groundY) * .08, .4, 1));
   }
+  /** Some com tudo (jogador remoto que saiu). */
+  show(v: boolean) { this.root.visible = v; if (!v) this.oar.visible = this.coco.visible = this.arc.visible = this.blob.visible = false; }
   dispose() { this.mix.stopAllAction(); this.scene.remove(this.root); }
 }

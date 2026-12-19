@@ -1,15 +1,16 @@
 /**
- * Contrato do multiplayer futuro. Hoje so existe o jogador local, mas o jogo ja segue estas regras:
- *  1. tudo que muda o mundo compartilhado passa por um Command (Game.exec), com o id de quem fez;
+ * Contrato do multiplayer. Vale tambem sozinho, quando o anfitriao e o unico jogador:
+ *  1. tudo que muda o mundo compartilhado passa por um Command (Game.exec -> Game.run), com o membro que pediu;
  *  2. inimigos e eventos escolhem alvo na lista de jogadores, nunca "o" jogador;
  *  3. o acaso da simulacao vem da semente da partida;
- *  4. Game.snapshot() descreve o mundo em JSON puro, para o anfitriao enviar aos outros.
+ *  4. Game.snapshot() descreve o mundo em JSON puro, para testes e depuracao; na rede vai a versao compacta (net/link.ts).
  */
 import type { Bag } from '../player/PlayerState';
 import type { CraftId } from '../data/recipes';
 export type PlayerId = string;
 export const LOCAL: PlayerId = 'p1';
 export type Command =
+  | { t: 'hurt'; d: number } | { t: 'strike'; ids: number[]; stomp?: boolean } | { t: 'throw'; f: [number, number, number]; to: [number, number, number]; T: number; can: boolean } | { t: 'helm' } | { t: 'reap'; node: number }
   | { t: 'open'; chest: number } | { t: 'board' } | { t: 'leave' }
   | { t: 'light'; fire: number } | { t: 'craft'; id: CraftId; x: number; z: number } | { t: 'hit'; node: number } | { t: 'climb'; node: number } | { t: 'ladder'; struct: number } | { t: 'cook'; fire: number } | { t: 'grab'; fire: number }
   | { t: 'take'; item: number } | { t: 'eat'; k?: 'fruit' | 'roast' } | { t: 'toss'; k: keyof Bag } | { t: 'store'; k: keyof Bag } | { t: 'fetch'; k: keyof Bag };

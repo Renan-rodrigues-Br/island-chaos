@@ -16,14 +16,19 @@ export class Tsunami implements IslandEvent {
   }
   canStart() { return this.allowed(); }
   duration(p: Phase) { return p === 'WARNING' ? T.warning : p === 'PREPARATION' ? T.preparation : p === 'ACTIVE' ? (this.b - this.a) / this.speed + T.hold : T.recovery; }
+  private i = 0; private side(i: number) { this.i = i; [sea.dx, sea.dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][i]; [this.a, this.b] = [[-92, 190], [-92, 92], [-190, 92], [-92, 92]][i]; this.from = S.from[(['s', 'w', 'n', 'e'] as const)[i]]; }
+  net() { return [this.i]; } sync(a: number[]) { if (a[0] !== undefined) this.side(a[0]); if (a[0] !== undefined && sea.front < -200) sea.front = this.a; }
+  update() { /* tudo aqui depende so do tempo */ }
   enter(p: Phase) {
-    if (p === 'WARNING') { const i = Math.floor(this.rnd() * 4); [sea.dx, sea.dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][i]; [this.a, this.b] = [[-92, 190], [-92, 92], [-190, 92], [-92, 92]][i]; this.from = S.from[(['s', 'w', 'n', 'e'] as const)[i]]; this.siren = 0; this.show = true; }
+    if (p === 'WARNING') { this.side(Math.floor(this.rnd() * 4)); this.siren = 0; this.show = true; }
     if (p === 'ACTIVE') { this.hit.clear(); this.drown.clear(); sea.front = this.a; sea.flood = T.flood; sea.crest = T.crest; this.api.snd.roar(); } if (p === 'RECOVERY') this.show = false;
   }
-  update(p: Phase, t: number, dt: number) {
+  ambient(p: Phase, t: number, dt: number) {
     if (p === 'WARNING' || p === 'PREPARATION') { if ((this.siren -= dt) <= 0) { this.siren = 6; this.api.snd.siren(); } sea.level = p === 'WARNING' ? -Math.min(1, t / T.warning) * .5 : -.5 - Math.min(1, t / T.preparation) * .7; return; }
-    if (p === 'ACTIVE') { sea.level += (0 - sea.level) * Math.min(1, dt * .8); sea.front = Math.min(this.b, this.a + t * this.speed); if (sea.front >= this.b) sea.crest *= Math.exp(-2 * dt); } else { const k = Math.min(1, t / T.recovery); sea.flood = T.flood * (1 - k * k * (3 - 2 * k)); sea.crest = 0; }
-    for (const q of this.api.players) { const s = q.pos.x * sea.dx + q.pos.z * sea.dz - sea.front; if (Math.abs(s) < 14) this.api.shake(.12); if (q.aboard || !q.alive) continue;
+    if (p === 'ACTIVE') { sea.flood = T.flood; if (sea.front < this.b - .1) sea.crest = T.crest; sea.level += (0 - sea.level) * Math.min(1, dt * .8); sea.front = Math.min(this.b, this.a + t * this.speed); if (sea.front >= this.b) sea.crest *= Math.exp(-2 * dt); } else { const k = Math.min(1, t / T.recovery); sea.flood = T.flood * (1 - k * k * (3 - 2 * k)); sea.crest = 0; }
+  }
+  touch(p: Phase, _t: number, dt: number) {
+    if (p !== 'ACTIVE' && p !== 'RECOVERY') return; for (const q of this.api.locals) { const s = q.pos.x * sea.dx + q.pos.z * sea.dz - sea.front; if (Math.abs(s) < 14) this.api.shake(.12); if (q.aboard || !q.alive) continue;
       if (!this.hit.has(q.id) && Math.abs(s) < 1.6 && q.pos.y < Math.min(levelAt(q.pos.x, q.pos.z) - .4, SAFE_Y)) { this.hit.add(q.id); this.api.hurt(q.id, 1, q.pos.x - sea.dx, q.pos.z - sea.dz, 8); }
       if (sea.flood > 1.5 && s < 0 && q.swimming && heightAt(q.pos.x, q.pos.z) > -.5) { const d = (this.drown.get(q.id) ?? 5) - dt; if (d <= 0) { this.drown.set(q.id, 6); this.api.hurt(q.id, 1, q.pos.x - sea.dx, q.pos.z - sea.dz, 2); } else this.drown.set(q.id, d); } }
   }
