@@ -25,17 +25,19 @@ Jogo 3D de navegador: TypeScript, Three.js, Rapier 3D e Vite.
 - [ ] 8. Musica, ajustes de volume e sensibilidade
 - [ ] 9. CrazyGamesAdapter, LocalPlatformAdapter e teste de desempenho
 
-## Base para multiplayer
+## Cooperativo (2 a 4 jogadores)
+Um aparelho, o anfitriao, manda no mundo (`Game.run`); cada aparelho so move o proprio boneco.
+- `src/net/session.ts`: sala, codigo, queda, volta e troca de anfitriao (mandato = `epoch`).
+- `src/net/transport.ts`: Supabase Realtime fora do Claude, capacidade `room` dentro dele, `?net=local` para testar em abas.
+- `src/net/link.ts`: pacotes. Comandos tem numero, sao reenviados ate confirmar e executados uma vez so (item nao duplica).
+- `src/gameplay/Crew.ts`: membro (vida, mochila) e boneco dos outros.
+- `src/vehicles/Boat.ts`: 4 lugares (`crew`) e `captain`; o aparelho do capitao conduz, o anfitriao cuida da vida do barco.
+- Morte: perde mochila e cocos, mantem a lanca, volta ao acampamento em 7 s. Todos caidos ao mesmo tempo = fim.
+- Queda: lugar no barco liberado em 6 s, mochila guardada por 2 min e depois vai para o bau.
+- Nunca coloque a chave `service_role` do Supabase no jogo.
 
-Ainda nao ha rede, mas o codigo ja separa o que ela vai precisar (`src/net/protocol.ts`):
-
-- `Game.exec(jogador, comando)` e o unico caminho para mudar o mundo a pedido de alguem;
-- `PlayerState` guarda vida, mochila e pontos de UM jogador;
-- inimigos e eventos escolhem alvo na lista `Api.players`;
-- o acaso da simulacao sai da semente da partida;
-- `Game.snapshot()` devolve o mundo em JSON (cerca de 3 KB).
-
-Falta: transporte (ex.: Supabase Realtime), anfitriao que manda, interpolacao e desenho dos outros jogadores.
+## Pendente
+Piratas (`src/enemies/Pirates.ts` e so o encaixe), partida rapida, frases rapidas, SDK da CrazyGames, conexao direta entre jogadores (WebRTC).
 
 ## Onde mexer
 
