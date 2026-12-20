@@ -4,6 +4,21 @@ export interface SaveStore { load(): SaveData; save(d: SaveData): void }
 const KEY = 'island-chaos:v2';
 const EMPTY: SaveData = { bestTime: null, bestScore: 0, muted: false, quality: null };
 export class LocalSaveStore implements SaveStore {
-  load(): SaveData { try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { ...EMPTY }; } }
+  load(): SaveData { try {
+    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...EMPTY };
+    const v = raw as Partial<SaveData>;
+    return {
+      ...EMPTY,
+      bestTime: typeof v.bestTime === 'number' && Number.isFinite(v.bestTime) && v.bestTime >= 0 ? v.bestTime : null,
+      bestScore: typeof v.bestScore === 'number' && Number.isFinite(v.bestScore) ? Math.max(0, v.bestScore) : 0,
+      muted: typeof v.muted === 'boolean' ? v.muted : EMPTY.muted,
+      quality: v.quality === 'high' || v.quality === 'low' ? v.quality : null,
+      bestSurvival: typeof v.bestSurvival === 'number' && Number.isFinite(v.bestSurvival) ? Math.max(0, v.bestSurvival) : undefined,
+      name: typeof v.name === 'string' ? v.name.slice(0, 24) : undefined,
+      says: typeof v.says === 'boolean' ? v.says : undefined,
+      view: v.view === 'near' || v.view === 'chase' || v.view === 'high' ? v.view : undefined,
+    };
+  } catch { return { ...EMPTY }; } }
   save(d: SaveData) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* sem armazenamento: segue sem salvar */ } }
 }

@@ -19,7 +19,7 @@ export class EventManager {
   random() { return this.rnd(); }
   get running() { return this.phase !== 'IDLE' && this.phase !== 'COOLDOWN'; }
   /** Comeca um evento ja (testes e, no futuro, ordem do anfitriao). */
-  force(id: string) { this.current = this.events.find(e => e.id === id)!; this.go('WARNING'); }
+  force(id: string) { const event = this.events.find(e => e.id === id); if (!event) return false; this.current = event; this.go('WARNING'); return true; }
   step(dt: number) {
     if (!this.running) { this.wait -= dt; if (this.wait <= 0) { const all = this.events.filter(e => e.canStart()), ok = all.filter(e => e.id !== this.last); const l = ok.length ? ok : all; if (l.length) { this.current = l[Math.floor(this.rnd() * l.length)]; this.last = this.current.id; this.go('WARNING'); } else this.wait = 4; } return; }
     const e = this.current!; this.t += dt; this.left = e.duration(this.phase) - this.t; e.ambient(this.phase, this.t, dt); e.touch?.(this.phase, this.t, dt); e.update(this.phase, this.t, dt);

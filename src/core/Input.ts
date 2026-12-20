@@ -7,6 +7,12 @@ export class Input {
   onPause: () => void = () => {}; onTouch: () => void = () => {}; onKey: () => void = () => {};
   constructor() {
     const o = { signal: this.ac.signal };
+    // Safari no iOS pode iniciar zoom por gesto apesar do viewport limitado.
+    for (const type of ['gesturestart', 'gesturechange', 'gestureend'] as const) {
+      document.addEventListener(type, e => e.preventDefault(), { passive: false, signal: this.ac.signal } as AddEventListenerOptions);
+    }
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false, signal: this.ac.signal });
+    document.addEventListener('dblclick', e => e.preventDefault(), { passive: false, signal: this.ac.signal });
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey) return;
       if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) this.onPause(); return; }
@@ -36,7 +42,7 @@ export class Input {
     pad.addEventListener('pointerup', up, o); pad.addEventListener('pointercancel', up, o); pad.addEventListener('lostpointercapture', up, o);
     const btn = (el: HTMLElement, dn: () => void, upf = () => {}) => {
       el.addEventListener('pointerdown', e => { e.preventDefault(); this.onTouch(); el.classList.add('on'); dn(); }, o);
-      for (const n of ['pointerup', 'pointercancel', 'pointerleave'] as const) el.addEventListener(n, () => { el.classList.remove('on'); upf(); }, o);
+      for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'] as const) el.addEventListener(n, () => { el.classList.remove('on'); upf(); }, o);
     };
     btn(jump, () => { this.jumpP = true; this.jumpHeld = true; }, () => { this.jumpHeld = false; });
     btn(dash, () => { this.dashP = true; }); btn(use, () => { this.useP = true; }); btn(atk, () => { this.atkP = this.atkHeld = true; }, () => { this.atkHeld = false; }); btn(thr, () => { this.thrP = true; }); btn(eat, () => { this.eatP = true; }); btn(fire, () => { this.fireP = true; });
