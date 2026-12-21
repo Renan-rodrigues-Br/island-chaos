@@ -11,7 +11,15 @@ export class Input {
     for (const type of ['gesturestart', 'gesturechange', 'gestureend'] as const) {
       document.addEventListener(type, e => e.preventDefault(), { passive: false, signal: this.ac.signal } as AddEventListenerOptions);
     }
+    let lastTap = 0, lastX = 0, lastY = 0;
+    document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false, signal: this.ac.signal });
     document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false, signal: this.ac.signal });
+    document.addEventListener('touchend', e => {
+      if (e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0], now = performance.now();
+      if (now - lastTap < 350 && Math.hypot(t.clientX - lastX, t.clientY - lastY) < 28) e.preventDefault();
+      lastTap = now; lastX = t.clientX; lastY = t.clientY;
+    }, { passive: false, signal: this.ac.signal });
     document.addEventListener('dblclick', e => e.preventDefault(), { passive: false, signal: this.ac.signal });
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey) return;
