@@ -40,6 +40,15 @@ Um aparelho, o anfitriao, manda no mundo (`Game.run`); cada aparelho so move o p
 - Queda: lugar no barco liberado em 6 s, mochila guardada por 2 min e depois vai para o bau.
 - Nunca coloque a chave `service_role` do Supabase no jogo.
 
+## Evolucao (Etapa A da expansao)
+- `src/data/progress.ts`: curva de XP, nivel e quanto cada acao rende. Nivel, XP e conchas ficam salvos no aparelho (`save.ts`).
+- A XP e decidida pelo anfitriao (`Game.xp`) e chega a cada jogador por recado; o cliente manda o proprio nivel no pacote `up`.
+- `src/data/recipes.ts`: cada receita tem aba, emoji, nivel minimo e bancada exigida. Ferramentas: machado e picareta de madeira, pedra e ferro.
+- Bancada no acampamento (`Game.bench`), com 3 niveis compartilhados por todos. Ferramentas so se fazem perto dela.
+- `NEED` em `src/survival/Nodes.ts`: ferramenta certa quebra mais rapido e rende mais; ferro pede picareta, obsidiana pede picareta de pedra.
+- Modelos novos em `blender/build_assets.py`: axe0-2, pick0-2, bench0-2.
+- Plano completo: documento "Island Chaos 3.0, plano de expansao".
+
 ## Pendente
 Piratas (`src/enemies/Pirates.ts` e so o encaixe), anuncios e progresso na conta da CrazyGames, testes com o SDK real.
 

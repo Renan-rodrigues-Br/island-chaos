@@ -1,5 +1,5 @@
 /** Persistencia atras de uma interface: depois trocamos por cloud save sem mexer no jogo. */
-export interface SaveData { bestTime: number | null; bestScore: number; muted: boolean; quality: 'high' | 'low' | null; bestSurvival?: number; name?: string; says?: boolean; view?: 'near' | 'chase' | 'high' }
+export interface SaveData { bestTime: number | null; bestScore: number; muted: boolean; quality: 'high' | 'low' | null; bestSurvival?: number; name?: string; says?: boolean; xp?: number; shells?: number; view?: 'near' | 'chase' | 'high' }
 export interface SaveStore { load(): SaveData; save(d: SaveData): void }
 const KEY = 'island-chaos:v2';
 const EMPTY: SaveData = { bestTime: null, bestScore: 0, muted: false, quality: null };
@@ -17,6 +17,8 @@ export class LocalSaveStore implements SaveStore {
       bestSurvival: typeof v.bestSurvival === 'number' && Number.isFinite(v.bestSurvival) ? Math.max(0, v.bestSurvival) : undefined,
       name: typeof v.name === 'string' ? v.name.slice(0, 24) : undefined,
       says: typeof v.says === 'boolean' ? v.says : undefined,
+      xp: typeof v.xp === 'number' && Number.isFinite(v.xp) ? Math.max(0, Math.floor(v.xp)) : 0,
+      shells: typeof v.shells === 'number' && Number.isFinite(v.shells) ? Math.max(0, Math.floor(v.shells)) : 0,
       view: v.view === 'near' || v.view === 'chase' || v.view === 'high' ? v.view : undefined,
     };
   } catch { return { ...EMPTY }; } }

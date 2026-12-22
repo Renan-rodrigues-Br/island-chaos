@@ -27,19 +27,19 @@ export class Link {
   }
   /** Manda tudo ja: usado antes de passar o comando. */
   flush() { this.last = ''; this.sendState(); this.sendWorld(); }
-  private sendUp() { const g = this.g, p = g.player, b = g.boat, m = g.meMember, cap = b.captain === g.myId && b.alive; g.net.up({ k: 'up', r: this.round,  p: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.facing), g.flags(), m.atk, m.thr], b: cap ? [r2(b.pos.x), r2(b.pos.z), r2(b.h), r1(b.speed), b.rev] : 0, c: this.cmds.slice(0, 24) }); }
+  private sendUp() { const g = this.g, p = g.player, b = g.boat, m = g.meMember, cap = b.captain === g.myId && b.alive; g.net.up({ k: 'up', r: this.round, lv: g.level,  p: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.facing), g.flags(), m.atk, m.thr], b: cap ? [r2(b.pos.x), r2(b.pos.z), r2(b.h), r1(b.speed), b.rev] : 0, c: this.cmds.slice(0, 24) }); }
   private sendWorld() {
     const g = this.g, b = g.boat; this.cast({ k: 'w', r: g.round, t: r1(g.time), l: g.director.level, v: g.events.net(), p: [...g.members.values()].filter(m => m.on).map(m => [m.id, r2(m.ref.pos.x), r2(m.ref.pos.y), r2(m.ref.pos.z), r2(m.id === g.myId ? g.player.facing : m.face), m.id === g.myId ? g.flags() : m.flags, m.atk, m.thr, m.state.hp, m.state.ammo, r1(m.dead), m.ack]),
       b: [r2(b.pos.x), r2(b.pos.z), r2(b.h), r1(b.speed), b.hp, +b.alive, b.rev], c: b.crew, n: b.captain, a: g.crabs.net(), s: g.sharks.net(), o: g.octo.net(), f: g.fish.net(), h: g.hazards.net(), q: g.pirates.net(), x: this.fx.splice(0, 40), m: Object.fromEntries([...g.members.values()].filter(m => m.mail.length).map(m => [m.id, m.mail.splice(0)])) }); this.fx.length = 0;
   }
   private sendState() {
-    const g = this.g, o = { k: 's', r: g.round, mode: g.director.mode, seed: g.seed, over: g.over, co: g.coins, ch: g.chests, pk: g.pickups.net(), lo: g.loot.net(), no: g.nodes.net(), bu: g.builds.net(), fi: g.fires.net().map(f => [...f.slice(0, 3), Math.ceil(f[3] / 5) * 5, ...f.slice(4).map(Math.floor)]), st: bag(g.stash), ar: g.boat.armor, pi: g.pirates.netSlow(), me: [...g.members.values()].map(m => [m.id, bag(m.state.bag), +m.state.spear, m.state.points, m.state.kills, m.ack, r1(m.ref.pos.x), r1(m.ref.pos.y), r1(m.ref.pos.z), +m.on]) };
-    const key = JSON.stringify({ ...o, me: o.me.map(m => m.slice(0, 6)) }), now = performance.now(); if (key === this.last && now - this.lastAt < 2500) return; this.last = key; this.lastAt = now; this.cast(o);
+    const g = this.g, o = { k: 's', r: g.round, mode: g.director.mode, seed: g.seed, over: g.over, co: g.coins, ch: g.chests, pk: g.pickups.net(), lo: g.loot.net(), no: g.nodes.net(), bu: g.builds.net(), fi: g.fires.net().map(f => [...f.slice(0, 3), Math.ceil(f[3] / 5) * 5, ...f.slice(4).map(Math.floor)]), st: bag(g.stash), ar: g.boat.armor, bt: g.benchT, pi: g.pirates.netSlow(), me: [...g.members.values()].map(m => [m.id, bag(m.state.bag), +m.state.spear, m.state.points, m.state.kills, m.ack, m.state.tools.axe, m.state.tools.pick, r1(m.ref.pos.x), r1(m.ref.pos.y), r1(m.ref.pos.z), +m.on]) };
+    const key = JSON.stringify({ ...o, me: o.me.map(m => m.slice(0, 8)) }), now = performance.now(); if (key === this.last && now - this.lastAt < 2500) return; this.last = key; this.lastAt = now; this.cast(o);
   }
   /** Anfitriao recebe um cliente. */
   fromClient(id: string, d: Record<string, unknown>) {
     const g = this.g, m = g.members.get(id); if (!m || g.myId === id || d.r !== g.round) return; const p = d.p as number[]; if (!Array.isArray(p) || p.some(v => !Number.isFinite(v))) return;
-    m.ready = true; m.heard = 0; m.face = p[3]; m.flags = p[4]; m.atk = p[5]; m.thr = p[6]; if (m.dead <= 0) m.ref.pos.set(p[0], p[1], p[2]); m.ref.swimming = !!(p[4] & F.swim); m.ref.grounded = !!(p[4] & F.ground);
+    m.ready = true; m.heard = 0; m.state.lv = Math.max(1, Math.min(30, Math.floor(Number(d.lv)) || 1)); m.face = p[3]; m.flags = p[4]; m.atk = p[5]; m.thr = p[6]; if (m.dead <= 0) m.ref.pos.set(p[0], p[1], p[2]); m.ref.swimming = !!(p[4] & F.swim); m.ref.grounded = !!(p[4] & F.ground);
     const b = d.b as number[] | 0; if (b && g.boat.captain === id && b[4] === g.boat.rev) g.boat.sync(b[0], b[1], b[2], b[3]);
     for (const [n, c] of (d.c as [number, Command][]) ?? []) if (n > m.ack) { m.ack = n; g.run(m, c); }
   }
@@ -56,8 +56,8 @@ export class Link {
   private effect(e: unknown[]) { const g = this.g, n = e as number[]; if (e[0] === 'b') g.fxRaw.burst(n[1], n[2], n[3], n[4], e[5] as string, e[6] as object); else if (e[0] === 'a') g.hear(e[1] as string, e[2] as number[], n[3], n[4]); else if (e[0] === 'p') { if (e[9] === g.myId) return; g.shots.show(e[1] as Kind, this.v.set(n[2], n[3], n[4]), this.v2.set(n[5], n[6], n[7]), n[8]); } }
   private state(d: Record<string, unknown>) {
     const g = this.g, first = d.r !== this.round; if (first) { this.round = d.r as number; this.cmds = []; g.joinRound(d.r as number, d.mode as Mode, d.seed as number); }
-    if (!first && d.mode !== g.director.mode) g.director.carry(g.time); g.coins = d.co as number; g.chests = d.ch as number; g.pickups.sync(d.pk as [number[], number[], number]); g.loot.sync(d.lo as [number[], (string | number)[][]]); g.nodes.sync(d.no as number[]); g.builds.sync(d.bu as number[][]); g.fires.sync(d.fi as number[][]); unbag(g.stash, d.st as number[]); g.boat.armor = d.ar as number; g.pirates.syncSlow(d.pi as number[][]);
-    for (const a of d.me as unknown[][]) { const [id, bg, sp, pt, ki, ack, x, y, z] = a as [string, number[], ...number[]], m = g.members.get(id); if (!m) continue; const s = m.state; unbag(s.bag, bg); s.spear = !!sp; s.points = pt; s.kills = ki; m.ack = ack; if (id === g.myId) { this.seq = Math.max(this.seq, ack); if (first && y > -40) g.player.teleport(x, z, y + .1); } }
+    if (!first && d.mode !== g.director.mode) g.director.carry(g.time); g.coins = d.co as number; g.chests = d.ch as number; g.pickups.sync(d.pk as [number[], number[], number]); g.loot.sync(d.lo as [number[], (string | number)[][]]); g.nodes.sync(d.no as number[]); g.builds.sync(d.bu as number[][]); g.fires.sync(d.fi as number[][]); unbag(g.stash, d.st as number[]); g.boat.armor = d.ar as number; if ((d.bt ?? 0) !== g.benchT) g.setBench(d.bt as number ?? 0); g.pirates.syncSlow(d.pi as number[][]);
+    for (const a of d.me as unknown[][]) { const [id, bg, sp, pt, ki, ack, ta, tp, x, y, z] = a as [string, number[], ...number[]], m = g.members.get(id); if (!m) continue; const s = m.state; unbag(s.bag, bg); s.spear = !!sp; s.tools = { axe: ta ?? -1, pick: tp ?? -1 }; s.points = pt; s.kills = ki; m.ack = ack; if (id === g.myId) { this.seq = Math.max(this.seq, ack); if (first && y > -40) g.player.teleport(x, z, y + .1); } }
     g.setOver(d.over as 'win' | 'lost' | null);
   }
   /** Virou anfitriao: segue numerando a partir do que ja foi aplicado. */

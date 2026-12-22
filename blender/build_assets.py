@@ -321,6 +321,19 @@ for side in(-1,1):
     k=i if side<0 else 10-i; t=k/10; y=-1.9+3.8*t; w=(.85*(math.sin(math.pi*(min(1,.18+t*.95)))**.55) if t>.02 else .04); w=w.real if isinstance(w,complex) else w; rise=.42*abs(2*t-1)**2.4*(1 if t<.5 else .4); vs.append((side*w,y,.55+rise-.03))
 m=len(vs)-1; join('boatMask',[raw(vs,[(0,1+k,1+(k+1)%m) for k in range(m)],'FFFFFF')])
 
+# ---------- FERRAMENTAS E BANCADA (expansao) ----------
+HEADS=[('C98A4B','E8B070'),('7E838C','B9BEC6'),('B8C2CE','F2F6FA')]
+for i,(hc,hc2) in enumerate(HEADS):
+  join('axe%d'%i,[cyl((0,0,.4),.034,.034,1.0,W2,v=8,col2='E0A868'), box((.13,0,.84),(.26,.07,.22),hc,bev=.03,col2=hc2), cyl((.27,0,.84),.13,.13,.07,hc2,rot=(math.pi/2,0,0),v=12), sph((0,0,-.1),.045,W3,s=8)])
+  join('pick%d'%i,[cyl((0,0,.4),.034,.034,1.0,W2,v=8,col2='E0A868'), cyl((0,0,.88),.06,.06,.16,hc,v=8), cyl((.2,0,.9),.055,.01,.42,hc,rot=(0,math.pi/2-.25,0),v=6,col2=hc2), cyl((-.2,0,.9),.055,.01,.42,hc,rot=(0,-math.pi/2+.25,0),v=6,col2=hc2), sph((0,0,-.1),.045,W3,s=8)])
+def bench(t):
+  P=[box((0,0,.82),(1.5,.85,.14),W2,bev=.03,smooth=False,col2=W1)]+[box((x*.62,y*.32,.4),(.14,.14,.8),W1,bev=.02,smooth=False) for x in(-1,1) for y in(-1,1)]+[box((0,0,.25),(1.3,.7,.06),W1,bev=.015,smooth=False)]
+  P+=[cyl((.38,-.15,.92),.03,.03,.5,W2,rot=(0,math.pi/2,.4),v=7), box((.55,-.1,.93),(.16,.05,.12),'8A8F99',bev=.02)]
+  if t>=1: P+=[box((-.35,0,1.0),(.5,.42,.22),'7E838C',bev=.05,col2='B9BEC6'), sph((-.5,.25,.95),(.14,.12,.1),'8A858C',s=8)]
+  if t>=2: P+=[box((-.35,0,1.17),(.56,.26,.14),'5C6470',bev=.03,col2='C5CCD6'), cyl((-.08,0,1.21),.1,.02,.24,'5C6470',rot=(0,math.pi/2,0),v=8), box((0,.43,.82),(1.5,.04,.12),'E8432E',bev=.01)]
+  join('bench%d'%t,P)
+for t in range(3): bench(t)
+
 for o in bpy.data.objects:
   if o.type=='MESH':
     o.data.color_attributes.active_color_index=0; o.data.color_attributes.render_color_index=0

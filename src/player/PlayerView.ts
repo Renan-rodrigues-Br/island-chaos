@@ -18,12 +18,16 @@ export class PlayerView {
       for (const t of c.tracks) if (/Hips\.position$/.test(t.name)) { const v = t.values, flat = c.name === 'jump' || c.name === 'swim', r = a.hero.scene.getObjectByName(t.name.split('.')[0])!.position; for (let i = 0; i < v.length; i += 3) { v[i] = r.x; v[i + 2] = flat ? r.z : v[i + 2]; if (flat) v[i + 1] = r.y; else v[i + 1] = v[i + 1]; } if (c.name === 'run' || c.name === 'walk') for (let i = 0; i < v.length; i += 3) v[i + 2] = r.z; }
       if (c.name === 'slash') c.tracks = c.tracks.filter(t => /Spine|Neck|Head|Shoulder|Arm|Hand/.test(t.name)); const x = this.act[c.name] = this.mix.clipAction(c); x.play(); x.setEffectiveWeight(0); this.w[c.name] = 0; }
     this.slash = this.act.slash; this.act.jump.timeScale = this.slash.timeScale = 0; this.act.dead.setLoop(THREE.LoopOnce, 1).clampWhenFinished = true;
-    this.oar = a.mesh('oar'); this.geos = [a.geo('oar'), a.geo('spear')]; this.coco = a.mesh('coconut'); this.oar.scale.setScalar(1.15); this.coco.visible = false; this.oar.renderOrder = this.coco.renderOrder = 4; scene.add(this.oar, this.coco);
+    this.as = a; this.oar = a.mesh('oar'); this.geos = [a.geo('oar'), a.geo('spear')]; this.coco = a.mesh('coconut'); this.oar.scale.setScalar(1.15); this.coco.visible = false; this.oar.renderOrder = this.coco.renderOrder = 4; scene.add(this.oar, this.coco);
     this.arc = new THREE.Mesh(new THREE.RingGeometry(.75, 1.9, 24, 1, 0, 2.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff6d8', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); scene.add(this.arc);
     this.blob = new THREE.Mesh(new THREE.CircleGeometry(.48, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0b2030', transparent: true, opacity: .28, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); scene.add(this.blob);
   }
   /** Troca a arma da mao: remo ou lanca. */
-  weapon(spear: boolean) { this.oar.geometry = this.geos[spear ? 1 : 0]; }
+  private as: Assets; private spearOn = false; private held = '';
+  weapon(spear: boolean) { this.spearOn = spear; this.hold(); }
+  /** Machado ou picareta na mao quando ha algo para cortar perto. */
+  tool(n: string | null) { this.held = n ?? ''; this.hold(); }
+  private hold() { const g = this.held ? this.as.geo(this.held) : this.geos[this.spearOn ? 1 : 0]; if (this.oar.geometry !== g) this.oar.geometry = g; }
   squash(v: number) { this.sv = v; } attack() { this.atk = 1; } throwing() { this.thr = 1; } reset() { this.act.dead.reset().play().setEffectiveWeight(0); this.w.dead = 0; this.atk = this.thr = 0; }
   update(c: Body, pos: THREE.Vector3, dt: number, groundY: number, p: Pose) {
     const s = p.aboard ? 0 : c.speed, air = !c.grounded && !c.swimming && !p.aboard, dash = c.dashing > 0; this.root.position.copy(pos); this.atk = Math.max(0, this.atk - dt / .34); this.thr = Math.max(0, this.thr - dt / .34); const hit = Math.max(this.atk, this.thr);

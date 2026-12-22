@@ -9,6 +9,8 @@ import type { Api } from '../gameplay/world-api';
 import type { LootKind } from './Loot';
 export type NodeKind = 'palm' | 'mango' | 'rock' | 'crystal' | 'wreck';
 export interface GNode { id: number; kind: NodeKind; x: number; y: number; z: number; /** raio de contato */ r: number; /** altura onde da para ficar, 0 = nao escala */ top: number; hits: number; off: number; fruits: THREE.Object3D[]; shake: number; g: THREE.Object3D | null }
+/** tool = ferramenta que ajuda; min = nivel minimo da picareta para conseguir quebrar (-1 = mao basta) */
+export const NEED: Record<NodeKind, { tool: 'axe' | 'pick' | null; min: number }> = { palm: { tool: 'axe', min: -1 }, mango: { tool: null, min: -1 }, rock: { tool: 'pick', min: -1 }, wreck: { tool: 'pick', min: 0 }, crystal: { tool: 'pick', min: 1 } };
 const DEF: Record<NodeKind, { need: number; again: number; color: string; drop: [LootKind, number][] }> = {
   palm: { need: 3, again: 40, color: '#7ed65a', drop: [['leaf', 2], ['wood', 1], ['coco', 1]] }, mango: { need: 3, again: 55, color: '#86cf4e', drop: [['fruit', 3]] },
   rock: { need: 3, again: 35, color: '#b9b2a8', drop: [['flint', 2]] }, crystal: { need: 4, again: 60, color: '#8f7df0', drop: [['obsidian', 2]] }, wreck: { need: 4, again: 30, color: '#d08a4a', drop: [['iron', 2], ['wood', 1]] },
@@ -28,9 +30,9 @@ export class Nodes {
   private add(kind: NodeKind, x: number, y: number, z: number, r: number, top: number, g: THREE.Object3D | null): GNode { const n: GNode = { id: this.list.length, kind, x, y, z, r, top, hits: 0, off: 0, fruits: [], shake: 0, g }; this.list.push(n); return n; }
   near(p: THREE.Vector3, d: number, climb = false) { let b: GNode | null = null, bd = d; for (const n of this.list) { if ((climb && (!n.top || n.off > 0)) || n.off > 0 || Math.abs(n.y - p.y) > 1.6) continue; const e = Math.hypot(n.x - p.x, n.z - p.z) - n.r; if (e < bd) { bd = e; b = n; } } return b; }
   /** Devolve true quando o recurso caiu. */
-  hit(n: GNode, from: THREE.Vector3) {
-    const D = DEF[n.kind], A = this.api; n.hits++; n.shake = 1; A.at(n).chop(); A.fx.burst(n.x, n.y + (n.top ? 2.6 : .9), n.z, 7, D.color, { sp: 1.8, up: 2.4, s: .13, g: 7, life: .7 }); if (n.hits < D.need) return false;
-    n.hits = 0; n.off = D.again; const dx = from.x - n.x, dz = from.z - n.z, l = Math.hypot(dx, dz) || 1, a0 = Math.atan2(dx / l, dz / l); let k = 0; for (const [kind, c] of D.drop) for (let i = 0; i < c; i++, k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .55; A.drop(kind, n.x + Math.sin(a) * (n.r + .9), n.z + Math.cos(a) * (n.r + .9)); } A.at(n).land(9); return true;
+  hit(n: GNode, from: THREE.Vector3, tier = -1) {
+    const D = DEF[n.kind], A = this.api; n.hits += tier >= 0 ? 1 + Math.ceil((tier + 1) / 2) : 1; n.shake = 1; A.at(n).chop(); A.fx.burst(n.x, n.y + (n.top ? 2.6 : .9), n.z, 7, D.color, { sp: 1.8, up: 2.4, s: .13, g: 7, life: .7 }); if (n.hits < D.need) return false; const extra = tier + 1;
+    n.hits = 0; n.off = D.again; const dx = from.x - n.x, dz = from.z - n.z, l = Math.hypot(dx, dz) || 1, a0 = Math.atan2(dx / l, dz / l); let k = 0; for (const [kind, c0] of D.drop) for (let i = 0, c = c0 + (kind === 'coco' || kind === 'leaf' ? 0 : extra); i < c; i++, k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .55; A.drop(kind, n.x + Math.sin(a) * (n.r + .9), n.z + Math.cos(a) * (n.r + .9)); } A.at(n).land(9); return true;
   }
   picked(n: GNode) { n.off = DEF[n.kind].again; n.hits = 0; }
   step(dt: number) { for (const n of this.list) if (n.off > 0) n.off -= dt; }
