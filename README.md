@@ -49,6 +49,12 @@ Um aparelho, o anfitriao, manda no mundo (`Game.run`); cada aparelho so move o p
 - Modelos novos em `blender/build_assets.py`: axe0-2, pick0-2, bench0-2.
 - Plano completo: documento "Island Chaos 3.0, plano de expansao".
 
+## Dia e noite (Etapa B)
+- `src/world/DayNight.ts`: 4 min de dia e 2 de noite, calculados do relogio da partida (igual em todos, sem rede).
+- A noite chegam siris da sombra (`Crabs.shade`) e morcegos (`src/enemies/Bats.ts`); somem ao amanhecer. O anfitriao decide quantos.
+- Fogueira acesa = circulo seguro de 6 m (`Fires.lit`): monstro nao entra e aparece o escudo.
+- `src/data/missions.ts`: 3 missoes do dia, iguais para todos na mesma data, pagam conchas e XP. Ficam no menu e na pausa.
+
 ## Pendente
 Piratas (`src/enemies/Pirates.ts` e so o encaixe), anuncios e progresso na conta da CrazyGames, testes com o SDK real.
 

@@ -334,6 +334,17 @@ def bench(t):
   join('bench%d'%t,P)
 for t in range(3): bench(t)
 
+# ---------- MORCEGO DA NOITE (expansao) ----------
+BT='5B3E8C';BT2='8A6BC8'
+bt=empty('bat')
+P=[sph((0,0,0),(.26,.3,.24),BT,s=14,col2=BT2), sph((0,-.04,-.08),(.2,.2,.14),'C9B6F0',s=10)]
+for sx in(-1,1):
+  P+=[cyl((sx*.13,.02,.26),.08,.0,.2,BT,v=6,col2=BT2), sph((sx*.09,-.25,.06),(.075,.05,.085),'FFE14A',s=9), sph((sx*.09,-.29,.06),(.03,.02,.045),DK,s=7), cyl((sx*.05,-.27,-.07),.022,.0,.07,'FFFFFF',rot=(math.pi,0,0),v=5)]
+join('batBody',P,(0,0,0),bt)
+for n,sx in(('batWingL',1),('batWingR',-1)):
+  P=[box((sx*.5,.02,.02),(.66,.4,.03),BT,bev=.012,col2=BT2)]+[box((sx*(.28+.2*k),-.12,.03),(.03,.36,.04),'3A2660',rot=(0,0,sx*(.3-.25*k)),bev=.01) for k in range(3)]
+  join(n,P,(sx*.18,0,.02),bt)
+
 for o in bpy.data.objects:
   if o.type=='MESH':
     o.data.color_attributes.active_color_index=0; o.data.color_attributes.render_color_index=0

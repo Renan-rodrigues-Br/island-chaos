@@ -3,5 +3,5 @@ export const SUPABASE = { url: 'https://bfppwtuizofdxctueuvh.supabase.co', key: 
 /** Pacotes por segundo. O plano gratis aceita 100 mensagens/s somando envio e recebimento de todos. */
 export const RATE = { world: 7, up: 6 };
 /** Muda quando os pacotes mudam: versoes diferentes do jogo nao se misturam. */
-export const PROTO = 2;
+export const PROTO = 3;
 export const MAX_PLAYERS = 4;

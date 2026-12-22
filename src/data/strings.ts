@@ -1,5 +1,6 @@
 const T = {
   pt: {
+    duskT: '🌙 A noite vem aí: acenda a fogueira 🔥', nightT: 'A noite chegou!', dawnT: (n: number) => `Amanheceu! Noite ${n} vencida`, misTitle: 'Missões do dia', misDone: 'Missão completa!', mis: { gather: (n: number) => `Colete ${n} recursos`, cook: (n: number) => `Asse ${n} comidas`, kill: (n: number) => `Vença ${n} bichos`, night: (n: number) => `Sobreviva a ${n} noite`, chest: (n: number) => `Abra ${n} baús`, tool: (n: number) => `Crie ${n} ferramentas`, build: (n: number) => `Construa ${n} vezes`, fire: (n: number) => `Acenda ${n} fogueiras`, shadow: (n: number) => `Vença ${n} monstros da noite` },
     danger: (n: number) => `Perigo ${n}`,
     tabs: { tool: 'Ferramentas', build: 'Abrigos', gear: 'Outros' }, benchT: 'Bancada', needLv: (n: number) => `Precisa do nível ${n} ⭐`, needBench: (n: number) => `Precisa da bancada nível ${n} 🛠️`, goBench: 'Vá até a bancada 🛠️ do acampamento', needPick: (t: number) => `Precisa de picareta de ${['madeira', 'pedra', 'ferro'][t]} ⛏️`, toolOn: (s: string) => `${s} pronto!`, benchUp: (n: number) => `Bancada nível ${n}! 🛠️`, levelUp: (n: number) => `Nível ${n}!`, shells: 'Conchas', lvTag: (n: number) => `⭐ Nível ${n}`,
     allTreasure: 'Todos os tesouros! Agora sobreviva!', shielded: 'Protegido', 
@@ -18,6 +19,7 @@ const T = {
     quality: 'Gráficos', high: 'altos', low: 'leves', move: 'Mover', jump: 'Pular', dash: 'Arrancada', use: 'Usar', pause: 'Pausa', noBest: 'Ainda sem recorde', error: 'O jogo não conseguiu abrir. Este navegador precisa de WebGL 2.',
   },
   en: {
+    duskT: '🌙 Night is coming: light the campfire 🔥', nightT: 'Night has fallen!', dawnT: (n: number) => `Morning! Night ${n} survived`, misTitle: 'Daily missions', misDone: 'Mission complete!', mis: { gather: (n: number) => `Gather ${n} resources`, cook: (n: number) => `Roast ${n} meals`, kill: (n: number) => `Beat ${n} critters`, night: (n: number) => `Survive ${n} night`, chest: (n: number) => `Open ${n} chests`, tool: (n: number) => `Craft ${n} tools`, build: (n: number) => `Build ${n} times`, fire: (n: number) => `Light ${n} campfires`, shadow: (n: number) => `Beat ${n} night monsters` },
     danger: (n: number) => `Danger ${n}`,
     tabs: { tool: 'Tools', build: 'Shelters', gear: 'Other' }, benchT: 'Workbench', needLv: (n: number) => `Needs level ${n} ⭐`, needBench: (n: number) => `Needs workbench level ${n} 🛠️`, goBench: 'Go to the camp workbench 🛠️', needPick: (t: number) => `Needs a ${['wooden', 'stone', 'iron'][t]} pickaxe ⛏️`, toolOn: (s: string) => `${s} ready!`, benchUp: (n: number) => `Workbench level ${n}! 🛠️`, levelUp: (n: number) => `Level ${n}!`, shells: 'Shells', lvTag: (n: number) => `⭐ Level ${n}`,
     allTreasure: 'All the treasure! Now survive!', shielded: 'Safe', 
@@ -36,6 +38,7 @@ const T = {
     quality: 'Graphics', high: 'high', low: 'light', move: 'Move', jump: 'Jump', dash: 'Dash', use: 'Use', pause: 'Pause', noBest: 'No best time yet', error: 'The game could not start. This browser needs WebGL 2.',
   },
   es: {
+    duskT: '🌙 Se acerca la noche: enciende la fogata 🔥', nightT: '¡Llegó la noche!', dawnT: (n: number) => `¡Amaneció! Noche ${n} superada`, misTitle: 'Misiones del día', misDone: '¡Misión completa!', mis: { gather: (n: number) => `Recoge ${n} recursos`, cook: (n: number) => `Asa ${n} comidas`, kill: (n: number) => `Vence ${n} bichos`, night: (n: number) => `Sobrevive ${n} noche`, chest: (n: number) => `Abre ${n} cofres`, tool: (n: number) => `Crea ${n} herramientas`, build: (n: number) => `Construye ${n} veces`, fire: (n: number) => `Enciende ${n} fogatas`, shadow: (n: number) => `Vence ${n} monstruos nocturnos` },
     danger: (n: number) => `Peligro ${n}`,
     tabs: { tool: 'Herramientas', build: 'Refugios', gear: 'Otros' }, benchT: 'Mesa de trabajo', needLv: (n: number) => `Necesitas el nivel ${n} ⭐`, needBench: (n: number) => `Necesitas la mesa nivel ${n} 🛠️`, goBench: 'Ve a la mesa de trabajo 🛠️ del campamento', needPick: (t: number) => `Necesitas un pico de ${['madera', 'piedra', 'hierro'][t]} ⛏️`, toolOn: (s: string) => `¡${s} listo!`, benchUp: (n: number) => `¡Mesa nivel ${n}! 🛠️`, levelUp: (n: number) => `¡Nivel ${n}!`, shells: 'Conchas', lvTag: (n: number) => `⭐ Nivel ${n}`,
     allTreasure: '¡Todos los tesoros! ¡Ahora sobrevive!', shielded: 'Protegido', 

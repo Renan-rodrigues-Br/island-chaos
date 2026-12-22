@@ -1,5 +1,5 @@
 /** Persistencia atras de uma interface: depois trocamos por cloud save sem mexer no jogo. */
-export interface SaveData { bestTime: number | null; bestScore: number; muted: boolean; quality: 'high' | 'low' | null; bestSurvival?: number; name?: string; says?: boolean; xp?: number; shells?: number; view?: 'near' | 'chase' | 'high' }
+export interface SaveData { bestTime: number | null; bestScore: number; muted: boolean; quality: 'high' | 'low' | null; bestSurvival?: number; name?: string; says?: boolean; xp?: number; shells?: number; mis?: { d: string; p: number[] }; view?: 'near' | 'chase' | 'high' }
 export interface SaveStore { load(): SaveData; save(d: SaveData): void }
 const KEY = 'island-chaos:v2';
 const EMPTY: SaveData = { bestTime: null, bestScore: 0, muted: false, quality: null };
@@ -18,6 +18,7 @@ export class LocalSaveStore implements SaveStore {
       name: typeof v.name === 'string' ? v.name.slice(0, 24) : undefined,
       says: typeof v.says === 'boolean' ? v.says : undefined,
       xp: typeof v.xp === 'number' && Number.isFinite(v.xp) ? Math.max(0, Math.floor(v.xp)) : 0,
+      mis: v.mis && typeof v.mis === 'object' && typeof v.mis.d === 'string' && Array.isArray(v.mis.p) && v.mis.p.length === 3 && v.mis.p.every(x => typeof x === 'number' && Number.isFinite(x)) ? { d: v.mis.d.slice(0, 10), p: v.mis.p.map(x => Math.max(0, Math.floor(x))) } : undefined,
       shells: typeof v.shells === 'number' && Number.isFinite(v.shells) ? Math.max(0, Math.floor(v.shells)) : 0,
       view: v.view === 'near' || v.view === 'chase' || v.view === 'high' ? v.view : undefined,
     };
