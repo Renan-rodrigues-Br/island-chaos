@@ -21,7 +21,7 @@ export class Builds {
   }
   private drop(s: Struct) { for (const c of s.cols) this.ph.remove(c); this.scene.remove(s.m); this.list.splice(this.list.indexOf(s), 1); }
   /** Abrigo com teto em volta deste ponto. */
-  cover(p: { x: number; y: number; z: number }) { return this.list.find(s => s.def.roof && Math.abs(s.x - p.x) < s.def.half + .1 && Math.abs(s.z - p.z) < s.def.half + .1 && p.y > s.y - .7 && p.y < s.y + 2.2) ?? null; }
+  cover(p: { x: number; y: number; z: number }) { return this.list.find(s => s.def.roof && Math.abs(s.x - p.x) < s.def.half + .35 && Math.abs(s.z - p.z) < s.def.half + .35 && p.y > s.y - .7 && p.y < s.y + 2.2) ?? null; }
   ladder(p: THREE.Vector3) { return this.list.find(s => s.def.deck && p.y < s.y - 1.2 && Math.abs(p.x - s.x) < 2.3 && Math.abs(p.z - s.z) < 2.9) ?? null; }
   private damage(s: Struct, d: number) { if (!d || s.camp) return; s.hp -= d; this.fx.burst(s.x, s.y + 1, s.z, 8, '#c68c50', { sp: 3, up: 4, s: .18, g: 10 }); if (s.hp <= 0) { this.fx.burst(s.x, s.y + .8, s.z, 26, '#c68c50', { sp: 5, up: 6, s: .26, g: 12, life: .9 }); this.snd.slam(); this.drop(s); this.onLost(s); } }
   /** Impacto de raio ou pedra; devolve true se um telhado firme cobriu o ponto (nao nasce lava ali). */

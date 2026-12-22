@@ -16,7 +16,7 @@ export const RECIPES: Recipe[] = [
 export interface StructDef { model: string; half: number; hp: number; roof: boolean; deck: boolean; flood: boolean; bolt: number; rock: number }
 /** bolt/rock = dano que a construcao leva por impacto; flood = aguenta o tsunami */
 export const STRUCTS: Record<Build, StructDef> = {
-  tent: { model: 'shelterTent', half: 1.35, hp: 8, roof: true, deck: false, flood: false, bolt: 1, rock: 8 },
+  tent: { model: 'shelterTent', half: 1.35, hp: 8, roof: true, deck: false, flood: false, bolt: 1, rock: 3 },
   stilt: { model: 'stilt', half: 1.6, hp: 4, roof: false, deck: true, flood: true, bolt: 1, rock: 2 },
   stone: { model: 'stonehut', half: 1.5, hp: 14, roof: true, deck: false, flood: true, bolt: 0, rock: 1 },
   tower: { model: 'tower', half: 1.7, hp: 30, roof: true, deck: true, flood: true, bolt: 0, rock: 1 },

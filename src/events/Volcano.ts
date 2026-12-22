@@ -18,7 +18,7 @@ export class Volcano implements IslandEvent {
   ambient(p: Phase) { if (p === 'WARNING' || p === 'PREPARATION') this.api.shake(.04); }
   update(p: Phase, _t: number, dt: number) {
     if (p !== 'ACTIVE' || (this.next -= dt) > 0) return; this.next = T.every / this.api.heat() * (.7 + this.rnd() * .6); const q = this.api.players[Math.floor(this.rnd() * this.api.players.length)].pos; let x = 0, z = 0;
-    if (this.rnd() < .62) { const a = this.rnd() * 6.283, r = this.rnd() * 7.5; x = q.x + Math.cos(a) * r; z = q.z + Math.sin(a) * r; } else for (let i = 0; i < 12; i++) { x = (this.rnd() * 2 - 1) * 44; z = (this.rnd() * 2 - 1) * 41; if (heightAt(x, z) > .3) break; } this.hz.strike(x, z, T.mark, false); this.api.fx.burst(VOLCANO.x, VOLCANO.top, VOLCANO.z, 5, '#ff7a2a', { sp: 3, up: 10, s: .3, g: 12, life: 1 });
+    if (this.rnd() < .62) { const a = this.rnd() * 6.283, r = this.api.covered(q, true) ? 4 + this.rnd() * 5 : this.rnd() * 7.5; x = q.x + Math.cos(a) * r; z = q.z + Math.sin(a) * r; } else for (let i = 0; i < 12; i++) { x = (this.rnd() * 2 - 1) * 44; z = (this.rnd() * 2 - 1) * 41; if (heightAt(x, z) > .3) break; } this.hz.strike(x, z, T.mark, false); this.api.fx.burst(VOLCANO.x, VOLCANO.top, VOLCANO.z, 5, '#ff7a2a', { sp: 3, up: 10, s: .3, g: 12, life: 1 });
   }
   safe(p: PlayerRef) { return this.api.covered(p.pos, false); }
   banner(p: Phase, left: number, ok: boolean): Banner { return ok && p !== 'RECOVERY' ? { text: S.covered, num: p === 'ACTIVE' ? undefined : Math.ceil(left), ok } : p === 'WARNING' ? { text: S.volcWarn, num: Math.ceil(left + T.preparation) } : p === 'PREPARATION' ? { text: S.volcPrep, num: Math.ceil(left) } : p === 'ACTIVE' ? { text: S.volcAct } : { text: S.volcEnd, ok: true }; }

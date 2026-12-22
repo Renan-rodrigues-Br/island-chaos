@@ -31,7 +31,7 @@ export class Storm implements IslandEvent {
     for (const b of this.barrels) { const sp = 2.6 * g, x = b.x + Math.cos(this.wind) * sp * dt, z = b.z + Math.sin(this.wind) * sp * dt; if (heightAt(x, z) > .35 && slopeAt(x, z) < .9) { b.x = x; b.z = z; b.a += sp * dt / .33; } if (g > .4) for (const q of this.api.locals) if (q.alive && q.grounded && Math.hypot(q.pos.x - b.x, q.pos.z - b.z) < .85 && Math.abs(q.pos.y - heightAt(b.x, b.z)) < 1) this.api.hurt(q.id, 1, b.x, b.z, 6); }
   }
   update(p: Phase, _t: number, dt: number) {
-    if (p !== 'ACTIVE' || (this.next -= dt) > 0) return; this.next = T.every / this.api.heat() * (.7 + this.rnd() * .7); const q = this.api.players[Math.floor(this.rnd() * this.api.players.length)].pos, a = this.rnd() * 6.283, r = this.rnd() * (this.rnd() < .5 ? 3.5 : 10); this.hz.strike(q.x + Math.cos(a) * r, q.z + Math.sin(a) * r, T.mark, true);
+    if (p !== 'ACTIVE' || (this.next -= dt) > 0) return; this.next = T.every / this.api.heat() * (.7 + this.rnd() * .7); const q = this.api.players[Math.floor(this.rnd() * this.api.players.length)].pos, a = this.rnd() * 6.283, r = this.api.covered(q, true) ? 4 + this.rnd() * 7 : this.rnd() * (this.rnd() < .5 ? 3.5 : 10); this.hz.strike(q.x + Math.cos(a) * r, q.z + Math.sin(a) * r, T.mark, true);
   }
   safe(p: PlayerRef) { return this.api.covered(p.pos, true); }
   banner(p: Phase, left: number, ok: boolean): Banner { return ok && p !== 'RECOVERY' ? { text: S.covered, num: p === 'ACTIVE' ? undefined : Math.ceil(left), ok } : p === 'WARNING' ? { text: S.stormWarn, num: Math.ceil(left + T.preparation) } : p === 'PREPARATION' ? { text: S.stormPrep, num: Math.ceil(left) } : p === 'ACTIVE' ? { text: S.stormAct } : { text: S.stormEnd, ok: true }; }
