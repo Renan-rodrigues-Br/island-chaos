@@ -4,6 +4,8 @@ import type { PlayerRef } from '../gameplay/world-api';
 export type Phase = 'IDLE' | 'WARNING' | 'PREPARATION' | 'ACTIVE' | 'RECOVERY' | 'COOLDOWN';
 const PH: Phase[] = ['IDLE', 'WARNING', 'PREPARATION', 'ACTIVE', 'RECOVERY', 'COOLDOWN'];
 export interface Banner { text: string; num?: number; ok?: boolean }
+/** Desenho de cada perigo e do que fazer, para quem ainda nao le bem. */
+export const ICON: Record<string, { bad: string; todo: string }> = { storm: { bad: '⛈️', todo: '⛺' }, volcano: { bad: '🌋', todo: '🏠' }, tsunami: { bad: '🌊', todo: '⛰️' } };
 /** Um desastre. Um novo evento so precisa implementar isto. */
 export interface IslandEvent {
   id: string; light: { sun: number; color: string; sky: string }; /** mostra seta e luz verde ate o alto */ climb?: boolean;

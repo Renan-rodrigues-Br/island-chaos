@@ -78,3 +78,14 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;text-align:
 #feed .said b{font-size:15px;color:var(--c)}.tag.talk{color:var(--ink);background:var(--foam);border-radius:12px;padding:7px 11px;-webkit-text-stroke:0;border:3px solid var(--c);z-index:1}
 @media(max-height:480px){.touch #sayB{right:calc(354px + var(--sr));bottom:calc(26px + var(--sb));width:56px;height:56px}#says button{min-height:38px;font-size:15px}#says{padding:8px}#sayG{gap:6px}}
 @media(max-height:480px){#lobby .panel{width:min(660px,100%)}#lForm{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}#lForm .or{display:none}#lForm label:last-child{order:-1;grid-column:2;grid-row:1}#lForm [data-l=create]{grid-column:2;grid-row:2}#lList{display:grid;grid-template-columns:1fr 1fr}}
+
+#evI{font-style:normal;font-size:30px;line-height:1}#event .num{white-space:nowrap}
+#alarm{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;text-align:center;z-index:4}#alarm.go{animation:alarm 3.2s ease-out forwards}
+#alI{font-size:min(30vw,150px);line-height:1.05;filter:drop-shadow(0 6px 0 #0d3b4f66)}#alT{font:400 clamp(24px,6vw,44px)/1.1 "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;max-width:90vw}#alD{font-size:min(16vw,84px);line-height:1.1}#alD:empty{display:none}
+@keyframes alarm{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}20%{transform:translate(-50%,-50%) scale(1)}30%,40%{transform:translate(-50%,-50%) rotate(-6deg)}35%,45%{transform:translate(-50%,-50%) rotate(6deg)}50%{transform:translate(-50%,-50%) rotate(0)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+@media(max-height:480px){#alarm{top:46%}#alI{font-size:90px}#alD{font-size:56px}}
+
+.alarming #toast{opacity:0}
+@media(max-height:480px){#alarm{top:auto;bottom:calc(10px + var(--sb));transform:translate(-50%,0);flex-direction:row;gap:10px;align-items:center}#alarm.go{animation:alarm2 3.2s ease-out forwards}#alI{font-size:72px}#alT{font-size:26px;max-width:46vw}#alD{font-size:48px}}
+@keyframes alarm2{0%{opacity:0;transform:translate(-50%,40%) scale(.5)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}20%{transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0}}
+@media(min-width:521px) and (min-height:481px){.touch #event{top:calc(64px + var(--st))}}

@@ -15,11 +15,14 @@ export class Input {
     document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false, signal: this.ac.signal });
     document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false, signal: this.ac.signal });
     document.addEventListener('touchend', e => {
-      if (e.changedTouches.length !== 1) return;
+      if (e.changedTouches.length !== 1 || (e.target as Element | null)?.closest?.('button,input,label,a')) return;
       const t = e.changedTouches[0], now = performance.now();
       if (now - lastTap < 350 && Math.hypot(t.clientX - lastX, t.clientY - lastY) < 28) e.preventDefault();
       lastTap = now; lastX = t.clientX; lastY = t.clientY;
     }, { passive: false, signal: this.ac.signal });
+    // Se o Safari aproximar mesmo assim, a tela volta ao tamanho normal sozinha.
+    const meta = document.querySelector('meta[name=viewport]'), vv = window.visualViewport;
+    if (meta && vv) { const base = meta.getAttribute('content')!; let busy = false; const fix = () => { if (busy || vv.scale <= 1.02) return; busy = true; meta.setAttribute('content', base.replace('maximum-scale=1', 'maximum-scale=1.01')); requestAnimationFrame(() => { meta.setAttribute('content', base); scrollTo(0, 0); busy = false; }); }; vv.addEventListener('resize', fix, o); vv.addEventListener('scroll', fix, o); addEventListener('orientationchange', () => setTimeout(fix, 300), o); }
     document.addEventListener('dblclick', e => e.preventDefault(), { passive: false, signal: this.ac.signal });
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey) return;

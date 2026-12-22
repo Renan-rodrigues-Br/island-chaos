@@ -34,6 +34,7 @@ import { empty, type Bag } from '../player/PlayerState';
 import { Avatar, COLORS, F, Member, remoteRef } from './Crew';
 import { Pirates } from '../enemies/Pirates';
 import { Session } from '../net/session';
+import { ICON } from '../events/EventManager';
 import { Board, netKind } from '../net/transport';
 import { cleanName } from '../net/names';
 import { Crazy } from '../platform/crazy';
@@ -236,7 +237,7 @@ export class Game {
   private spot(d: number): [number, number] { const p = this.player; return [p.pos.x + Math.sin(p.facing) * d, p.pos.z + Math.cos(p.facing) * d]; }
   private canBuild(k: Build, x: number, z: number) { const q = STRUCTS[k].half; return this.builds.canPlace(k, x, z) && this.box.distanceTo(this.v2.set(x, this.box.y, z)) > q + 1.2 && this.nodes.list.every(n => Math.hypot(n.x - x, n.z - z) > q + (n.kind === 'mango' || n.kind === 'palm' ? .5 : n.r)) && this.fires.list.every(f => !f.on || Math.hypot(f.x - x, f.z - z) > q + .9); }
   private nearBoat() { const b = this.boat, p = this.player.pos; return b.alive && !this.player.mounted && Math.hypot(b.pos.x - p.x, b.pos.z - p.z) < CONFIG.boat.board && Math.abs(b.pos.y - p.y) < 2.4; }
-  private boatCd = 0;
+  private boatCd = 0; private alarmKey = '';
   private fixed(dt: number) {
     const inp = this.input, p = this.player, b = this.boat, me = this.meMember, rule = this.rule, play = this.state === 'play' && me.dead <= 0 && !this.over, live = this.live; this.ph.step(); for (const m of this.members.values()) m.state.inv -= dt; this.boatCd -= dt; this.seatLock -= dt;
     if (play) { inp.sample(this.cam.yaw); if (inp.takeView()) this.nextView(); } else { inp.x = inp.y = inp.sx = inp.turn = 0; inp.takeJump(); inp.takeDash(); }
@@ -313,7 +314,7 @@ export class Game {
       this.cam.update(this.v, p.vel, dt, play ? inp.sx : 0, inp.takeDrag(), inp.turn, p.mounted ? this.boat.h : null); if ((st === 'ending' || st === 'dying') && (this.endT -= dt) <= 0) this.finish(st === 'ending');
       const L = ev && e.phase !== 'RECOVERY' ? e.current!.light : null, dk = THREE.MathUtils.damp, fl = this.hazards.flash; this.sun.intensity = dk(this.sun.intensity, L ? L.sun : 3.1, 1.5, dt); this.hemi.intensity = 1.55 - (3.1 - this.sun.intensity) * .12 + fl * 1.1; this.sun.color.lerp(this.tint.set(L ? L.color : '#fff1d0'), Math.min(1, dt * 1.5)); this.sky.lerp(this.tint.set(L ? L.sky : '#a9dcee'), Math.min(1, dt * 1.5)); this.fog.color.copy(this.sky); this.water.setSky(this.sky); if (this.cam.mode === 'chase') (this.scene.background as THREE.Color).copy(this.sky);
       const safe = ev && e.current!.safe(this.ref), guide = ev && !!e.current!.climb && !safe && e.phase !== 'RECOVERY' && p.pos.x < 44; this.arrow.visible = guide; if (guide) { const r = RAMPS.reduce((m, q) => Math.hypot(q.ax - ip.x, q.az - ip.z) < Math.hypot(m.ax - ip.x, m.az - ip.z) ? q : m), low = Math.hypot(ip.x - r.ax, ip.z - r.az) > 3.5 && ip.y < 3.4; this.v.set(low ? r.ax : r.bx, 0, low ? r.az : r.bz); const a = Math.atan2(this.v.x - ip.x, this.v.z - ip.z), d = 1.5 + Math.sin(this.t * 7) * .15; this.arrow.position.set(ip.x + Math.sin(a) * d, ip.y + 1.2, ip.z + Math.cos(a) * d); this.arrow.rotation.y = a; }
-      if (fallen && !this.over) this.ui.event(S.backIn, String(Math.ceil(this.meMember.dead))); else if (ev) { const b = e.current!.banner(e.phase, e.left, safe); this.ui.event(b.text, b.num === undefined ? '' : String(Math.max(0, b.num)), !!b.ok); } else this.ui.event(null);
+      if (fallen && !this.over) this.ui.event(S.backIn, String(Math.ceil(this.meMember.dead)), false, '💫'); else if (ev) { const b = e.current!.banner(e.phase, e.left, safe), ic = ICON[e.current!.id] ?? { bad: '⚠️', todo: '' }, key = e.current!.id + e.phase; this.ui.event(b.text, b.num === undefined ? '' : String(Math.max(0, b.num)), !!b.ok, ic.bad); if (key !== this.alarmKey && (e.phase === 'WARNING' || e.phase === 'ACTIVE')) { this.alarmKey = key; if (!b.ok) this.ui.alarm(ic.bad, b.text, ic.todo); } } else { this.ui.event(null); this.alarmKey = ''; }
     }
     const s = this.cam.target, g = 38 / this.sun.shadow.mapSize.x * 4, sx = Math.round(s.x / g) * g, sz = Math.round(s.z / g) * g; this.sun.target.position.set(sx, s.y, sz); this.sun.position.set(sx - 20, s.y + 38, sz + 13);
     if (play || st === 'pause' || st === 'dying' || st === 'ending') {
