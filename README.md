@@ -58,7 +58,7 @@ Um aparelho, o anfitriao, manda no mundo (`Game.run`); cada aparelho so move o p
 ## Animais (Etapa C)
 - `src/pets/Pets.ts`: papagaio (nivel 5, 3 frutas), tartaruga (nivel 5, 2 peixes crus), onca (nivel 10, 5 assados + coleira da forja).
 - Domado: segue o dono e fica salvo no aparelho (`save.pets`), volta em toda partida. O anfitriao simula todos.
-- Papagaio mostra os baus no mapa; tartaruga faz nadar 1,9x mais rapido e protege no mar; onca briga com siris e morcegos e pode ser montada (1,75x).
+- Papagaio mostra os baus no mapa; tartaruga fica sempre na agua e serve de montaria no mar (o jogador nada segurando nela, 2,8x mais rapido, e solta ao pisar em terra); onca briga com siris e morcegos e pode ser montada (1,75x).
 - Onca sem vida vira filhote e cresce no proximo amanhecer.
 
 ## Pendente

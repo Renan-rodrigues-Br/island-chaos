@@ -23,17 +23,22 @@ export class Pet {
   constructor(scene: THREE.Scene, private as: Assets, readonly kind: PetKind, readonly home: THREE.Vector3 | null, private api: Api) { this.wild = !!home; this.g = as.get(kind).clone(true); const P: Record<string, THREE.Object3D> = {}; this.g.traverse(c => { P[c.name] = c; if ((c as THREE.Mesh).isMesh) { c.castShadow = true; this.ms.push(c as THREE.Mesh); } }); this.p = PARTS[kind].map(k => P[k]); scene.add(this.g); this.reset(); }
   get active() { return this.st !== 'off'; }
   get tame() { return !!this.owner; }
-  get canRide() { return this.kind === 'jaguar' && !this.cub; }
+  get canRide() { return (this.kind === 'jaguar' && !this.cub) || this.kind === 'turtle'; }
+  /** Agua funda o bastante para a tartaruga. */
+  static deep(x: number, z: number) { return levelAt(x, z) - heightAt(x, z) > .45; }
+  private sea = new THREE.Vector3(); private seaT = 0;
+  /** Ponto de agua mais perto do dono (a tartaruga nunca sobe na areia). */
+  private shore(o: THREE.Vector3) { if ((this.seaT -= 1) > 0) return this.sea; this.seaT = 30; for (let r = 1; r < 30; r += 1.5) for (let a = 0; a < 6.283; a += .4) { const x = o.x + Math.cos(a) * r, z = o.z + Math.sin(a) * r; if (Pet.deep(x, z)) { this.sea.set(x, 0, z); return this.sea; } } this.sea.set(this.pos.x, 0, this.pos.z); return this.sea; }
   reset() { this.owner = this.rider = ''; this.hearts = 0; this.cub = false; this.hp = PET[this.kind].hp; this.foe = null; if (this.home) { this.st = 'wild'; this.pos.copy(this.home); this.n.copy(this.home); } else { this.st = 'off'; this.pos.set(0, -50, 0); } this.g.visible = this.st !== 'off'; }
   /** Companheiro salvo de um jogador aparece ao lado dele. */
   join(o: Owner, cub: boolean) { this.owner = o.id; this.cub = cub; this.hp = cub ? 3 : PET[this.kind].hp; this.st = 'follow'; this.pos.set(o.pos.x + 1.5, o.pos.y, o.pos.z + 1); this.g.visible = true; this.hearts = PET[this.kind].need; }
   leave() { this.st = 'off'; this.owner = this.rider = ''; this.g.visible = false; this.pos.set(0, -50, 0); }
-  private ground(x: number, z: number) { const h = heightAt(x, z), w = levelAt(x, z); return this.kind === 'turtle' ? Math.max(h, w - .25) : h; }
-  private walk(x: number, z: number, sp: number, dt: number) { const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(d, sp * dt) / d; const nx = this.pos.x + dx * k, nz = this.pos.z + dz * k; if (this.kind === 'turtle' || heightAt(nx, nz) > levelAt(nx, nz) - .1 || d > 6) { this.pos.x = nx; this.pos.z = nz; } this.yaw = turn(this.yaw, Math.atan2(dx, dz), dt * 8); } this.pos.y = this.ground(this.pos.x, this.pos.z); this.speed = d > .2 ? sp : 0; return d; }
+  private ground(x: number, z: number) { const h = heightAt(x, z), w = levelAt(x, z); return this.kind === 'turtle' ? Math.max(h, w - .22) : h; }
+  private walk(x: number, z: number, sp: number, dt: number) { const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(d, sp * dt) / d; const nx = this.pos.x + dx * k, nz = this.pos.z + dz * k; if (this.kind === 'turtle' ? Pet.deep(nx, nz) || !Pet.deep(this.pos.x, this.pos.z) : heightAt(nx, nz) > levelAt(nx, nz) - .1 || d > 6) { this.pos.x = nx; this.pos.z = nz; } this.yaw = turn(this.yaw, Math.atan2(dx, dz), dt * 8); } this.pos.y = this.ground(this.pos.x, this.pos.z); this.speed = d > .2 ? sp : 0; return d; }
   /** Anfitriao: um passo do animal. owner = dono (se domado); near = jogador mais perto e o nivel dele; foes = bichos para a onca. */
   step(dt: number, owner: Owner | null, near: { o: Owner; lv: number } | null, foes: Target[]) {
     if (this.st === 'off') return; this.t -= dt; this.hit -= dt; this.flash -= dt; const A = this.api;
-    if (this.st === 'ride' && owner) { const d = Math.hypot(owner.pos.x - this.pos.x, owner.pos.z - this.pos.z); this.speed = d / Math.max(dt, .001); this.pos.copy(owner.pos); this.yaw = owner.face; if (!this.rider) this.st = 'follow'; return; }
+    if (this.st === 'ride' && owner) { const d = Math.hypot(owner.pos.x - this.pos.x, owner.pos.z - this.pos.z); this.speed = d / Math.max(dt, .001); this.pos.copy(owner.pos); if (this.kind === 'turtle') { this.pos.x += Math.sin(owner.face) * 1.05; this.pos.z += Math.cos(owner.face) * 1.05; this.pos.y = Math.max(heightAt(this.pos.x, this.pos.z), levelAt(this.pos.x, this.pos.z) - .2); } this.yaw = owner.face; if (!this.rider) this.st = 'follow'; return; }
     if (!owner) { // selvagem
       const H = this.home!;
       if (this.st === 'flee' && near) { const dx = this.pos.x - near.o.pos.x, dz = this.pos.z - near.o.pos.z, l = Math.hypot(dx, dz) || 1; if (Math.hypot(this.pos.x - H.x, this.pos.z - H.z) > 12) this.walk(H.x, H.z, 5.5, dt); else this.walk(this.pos.x + dx / l * 3, this.pos.z + dz / l * 3, 5.5, dt); if (this.t <= 0) this.st = 'wild'; return; }
@@ -45,14 +50,14 @@ export class Pet {
     }
     const o = owner.pos, f = owner.face;
     if (this.kind === 'parrot') { const sx = Math.cos(f) * .32, sz = -Math.sin(f) * .32; this.pos.lerp(this.v.set(o.x + sx, o.y + 1.62, o.z + sz), Math.min(1, dt * 14)); this.yaw = f; this.speed = 0; this.st = 'follow'; return; }
-    if (this.kind === 'turtle' && owner.swimming) { this.pos.lerp(this.v.set(o.x, Math.max(heightAt(o.x, o.z), levelAt(o.x, o.z) - .55), o.z), Math.min(1, dt * 10)); this.yaw = turn(this.yaw, f, dt * 8); this.speed = 3; this.st = 'follow'; return; }
+    if (this.kind === 'turtle') { this.st = 'follow'; const s = owner.swimming ? this.v.set(o.x - Math.sin(f) * 1.8, 0, o.z - Math.cos(f) * 1.8) : this.shore(o); if (Math.hypot(s.x - this.pos.x, s.z - this.pos.z) > 25 && Pet.deep(s.x, s.z)) this.pos.set(s.x, 0, s.z); if (this.walk(s.x, s.z, owner.swimming ? 8 : 5, dt) < .6) this.speed = 0; return; }
     if (Math.hypot(o.x - this.pos.x, o.z - this.pos.z) > 22) this.pos.set(o.x - Math.sin(f) * 2, o.y, o.z - Math.cos(f) * 2);
     if (this.kind === 'jaguar' && !this.cub) { // procura briga perto do dono
       if (!this.foe || !this.foe.alive || Math.hypot(this.foe.pos.x - o.x, this.foe.pos.z - o.z) > 9) { this.foe = null; let bd = 7; for (const q of foes) { if (!q.alive || q.pos.y > o.y + 2.5) continue; const d = Math.hypot(q.pos.x - this.pos.x, q.pos.z - this.pos.z); if (d < bd && Math.hypot(q.pos.x - o.x, q.pos.z - o.z) < 8) { bd = d; this.foe = q; } } }
       if (this.foe) { this.st = 'fight'; const d = this.walk(this.foe.pos.x, this.foe.pos.z, 8, dt); if (d < 1.5 + this.foe.r && this.hit <= 0) { this.hit = .9; this.foe.hurt(1, this.pos.x, this.pos.z); A.at(this.pos).snap(); if (A.rnd() < .25) this.hurt(1); } return; }
     }
-    this.st = 'follow'; const back = this.kind === 'turtle' ? 2.6 : 2.2, side = this.kind === 'turtle' ? -1 : 1, tx = o.x - Math.sin(f) * back + Math.cos(f) * side, tz = o.z - Math.cos(f) * back - Math.sin(f) * side, d = Math.hypot(tx - this.pos.x, tz - this.pos.z);
-    if (d > .6) this.walk(tx, tz, this.kind === 'turtle' ? Math.min(6, 2 + d) : Math.min(9.5, 3 + d * 1.6), dt); else { this.speed = 0; this.pos.y = this.ground(this.pos.x, this.pos.z); }
+    this.st = 'follow'; const back = 2.2, side = 1, tx = o.x - Math.sin(f) * back + Math.cos(f) * side, tz = o.z - Math.cos(f) * back - Math.sin(f) * side, d = Math.hypot(tx - this.pos.x, tz - this.pos.z);
+    if (d > .6) this.walk(tx, tz, Math.min(9.5, 3 + d * 1.6), dt); else { this.speed = 0; this.pos.y = this.ground(this.pos.x, this.pos.z); }
   }
   /** Onca leva dano na briga; sem vida vira filhote (cresce no amanhecer). */
   hurt(d: number) { this.hp -= d; this.flash = .15; if (this.hp > 0) return; this.cub = true; this.hp = 3; this.foe = null; this.rider = ''; if (this.st === 'ride' || this.st === 'fight') this.st = 'follow'; this.api.fx.burst(this.pos.x, this.pos.y + .8, this.pos.z, 16, '#f2b33d', { sp: 2.4, up: 3, s: .18, g: 4, life: 1 }); this.onCub(this); }
@@ -65,7 +70,7 @@ export class Pet {
   place(p: THREE.Vector3, face: number, speed: number) { this.pos.copy(p); this.n.copy(p); this.yaw = face; this.ny = face; this.speed = speed; }
   view(dt: number) {
     if (!this.g.visible) return; const sp = this.speed, k = this.kind; this.ph += dt * (k === 'parrot' ? 6 : 3 + sp * 1.7); const s = Math.sin(this.ph), sc = (k === 'jaguar' ? 1.15 : k === 'turtle' ? 1 : 1.1) * (this.cub ? .55 : 1);
-    this.g.position.set(this.pos.x, this.pos.y + (k === 'parrot' ? Math.abs(s) * .02 : sp > .5 ? Math.abs(s) * .06 : 0), this.pos.z); this.g.rotation.set(0, this.yaw + Math.PI, 0); this.g.scale.setScalar(sc);
+    this.g.position.set(this.pos.x, this.pos.y + (k === 'parrot' ? Math.abs(s) * .02 : sp > .5 ? Math.abs(s) * .06 : 0), this.pos.z); this.g.rotation.set(0, this.yaw, 0); this.g.scale.setScalar(sc);
     const [a, b, c, d, e] = this.p, run = Math.min(1, sp / 4);
     if (k === 'jaguar') { a.rotation.x = s * .8 * run; d.rotation.x = s * .8 * run; b.rotation.x = -s * .8 * run; c.rotation.x = -s * .8 * run; e.rotation.x = Math.sin(this.ph * .5) * .25 - run * .3; }
     else if (k === 'parrot') { const fl = this.tame ? Math.sin(this.ph * 2) * .1 : Math.sin(this.ph * 3) * .7; a.rotation.y = fl; b.rotation.y = -fl; }
@@ -78,7 +83,8 @@ export class Pets {
   list: Pet[] = [];
   constructor(scene: THREE.Scene, a: Assets, api: Api) {
     const R = rng(4242), find = (lo: number, hi: number, minD: number, maxD: number) => { for (let i = 0; i < 4000; i++) { const x = (R() * 2 - 1) * 46, z = (R() * 2 - 1) * 44, h = heightAt(x, z), dc = Math.hypot(x - CAMP.x, z - CAMP.z); if (h > lo && h < hi && slopeAt(x, z) < .4 && dc > minD && dc < maxD && Math.hypot(x - SPAWN.x, z - SPAWN.z) > 10) return new THREE.Vector3(x, h, z); } return new THREE.Vector3(CAMP.x + 14, heightAt(CAMP.x + 14, CAMP.z), CAMP.z); };
-    for (const k of KINDS) { for (let i = 0; i < 2; i++) this.list.push(new Pet(scene, a, k, k === 'turtle' ? find(.15, .9, 14, 60) : k === 'parrot' ? find(1.5, 6, 12, 40) : find(1.6, 7, 22, 60), api)); for (let i = 0; i < 4; i++) this.list.push(new Pet(scene, a, k, null, api)); }
+    const water = () => { for (let i = 0; i < 6000; i++) { const x = (R() * 2 - 1) * 60, z = (R() * 2 - 1) * 58, dc = Math.hypot(x - CAMP.x, z - CAMP.z); if (Pet.deep(x, z) && levelAt(x, z) - heightAt(x, z) < 2.5 && dc > 12 && dc < 60) return new THREE.Vector3(x, levelAt(x, z) - .22, z); } return new THREE.Vector3(CAMP.x, 0, CAMP.z + 30); };
+    for (const k of KINDS) { for (let i = 0; i < 2; i++) this.list.push(new Pet(scene, a, k, k === 'turtle' ? water() : k === 'parrot' ? find(1.5, 6, 12, 40) : find(1.6, 7, 22, 60), api)); for (let i = 0; i < 4; i++) this.list.push(new Pet(scene, a, k, null, api)); }
   }
   of(owner: string, k: PetKind) { return this.list.find(p => p.owner === owner && p.kind === k && p.active) ?? null; }
   mine(owner: string) { return this.list.filter(p => p.owner === owner && p.active); }
