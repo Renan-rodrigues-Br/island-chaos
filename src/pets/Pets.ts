@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SEAT } from '../player/PlayerView';
 import type { Assets } from '../core/Assets';
 import { CAMP, SPAWN } from '../data/layout';
 import { heightAt, slopeAt } from '../world/height';
@@ -38,7 +39,7 @@ export class Pet {
   /** Anfitriao: um passo do animal. owner = dono (se domado); near = jogador mais perto e o nivel dele; foes = bichos para a onca. */
   step(dt: number, owner: Owner | null, near: { o: Owner; lv: number } | null, foes: Target[]) {
     if (this.st === 'off') return; this.t -= dt; this.hit -= dt; this.flash -= dt; const A = this.api;
-    if (this.st === 'ride' && owner) { const d = Math.hypot(owner.pos.x - this.pos.x, owner.pos.z - this.pos.z); this.speed = d / Math.max(dt, .001); this.pos.copy(owner.pos); if (this.kind === 'turtle') { this.pos.x += Math.sin(owner.face) * 1.05; this.pos.z += Math.cos(owner.face) * 1.05; this.pos.y = Math.max(heightAt(this.pos.x, this.pos.z), levelAt(this.pos.x, this.pos.z) - .2); } this.yaw = owner.face; if (!this.rider) this.st = 'follow'; return; }
+    if (this.st === 'ride' && owner) { const d = Math.hypot(owner.pos.x - this.pos.x, owner.pos.z - this.pos.z); this.speed = d / Math.max(dt, .001); this.pos.copy(owner.pos); if (this.kind === 'turtle') { this.pos.x += Math.sin(owner.face) * SEAT.sea; this.pos.z += Math.cos(owner.face) * SEAT.sea; this.pos.y = Math.max(heightAt(this.pos.x, this.pos.z), levelAt(this.pos.x, this.pos.z) - .2); } this.yaw = owner.face; if (!this.rider) this.st = 'follow'; return; }
     if (!owner) { // selvagem
       const H = this.home!;
       if (this.st === 'flee' && near) { const dx = this.pos.x - near.o.pos.x, dz = this.pos.z - near.o.pos.z, l = Math.hypot(dx, dz) || 1; if (Math.hypot(this.pos.x - H.x, this.pos.z - H.z) > 12) this.walk(H.x, H.z, 5.5, dt); else this.walk(this.pos.x + dx / l * 3, this.pos.z + dz / l * 3, 5.5, dt); if (this.t <= 0) this.st = 'wild'; return; }
@@ -70,7 +71,7 @@ export class Pet {
   place(p: THREE.Vector3, face: number, speed: number) { this.pos.copy(p); this.n.copy(p); this.yaw = face; this.ny = face; this.speed = speed; }
   view(dt: number) {
     if (!this.g.visible) return; const sp = this.speed, k = this.kind; this.ph += dt * (k === 'parrot' ? 6 : 3 + sp * 1.7); const s = Math.sin(this.ph), sc = (k === 'jaguar' ? 1.15 : k === 'turtle' ? 1 : 1.1) * (this.cub ? .55 : 1);
-    this.g.position.set(this.pos.x, this.pos.y + (k === 'parrot' ? Math.abs(s) * .02 : sp > .5 ? Math.abs(s) * .06 : 0), this.pos.z); this.g.rotation.set(0, this.yaw, 0); this.g.scale.setScalar(sc);
+    this.g.position.set(this.pos.x, this.pos.y + (k === 'parrot' ? Math.abs(s) * .02 : sp > .5 ? Math.abs(s) * .06 : 0), this.pos.z); this.g.rotation.set(0, this.yaw, 0); this.g.scale.setScalar(sc * (k === 'turtle' && this.st === 'ride' ? SEAT.turtle : 1));
     const [a, b, c, d, e] = this.p, run = Math.min(1, sp / 4);
     if (k === 'jaguar') { a.rotation.x = s * .8 * run; d.rotation.x = s * .8 * run; b.rotation.x = -s * .8 * run; c.rotation.x = -s * .8 * run; e.rotation.x = Math.sin(this.ph * .5) * .25 - run * .3; }
     else if (k === 'parrot') { const fl = this.tame ? Math.sin(this.ph * 2) * .1 : Math.sin(this.ph * 3) * .7; a.rotation.y = fl; b.rotation.y = -fl; }

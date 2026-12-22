@@ -6,4 +6,4 @@ game.start().then(() => game.loop.start()).catch(e => {
   console.error(e); const u = document.getElementById('ui')!; u.innerHTML = '<div class="screen veil"><div class="panel"></div></div>'; u.querySelector('.panel')!.textContent = S.error;
 });
 // so para testes automaticos: abra com #test
-if (location.hash === '#test') Object.assign(window, { game });
+if (location.hash === '#test') import('./player/PlayerView').then(m => Object.assign(window, { game, RIDE: m.RIDE, SEAT: m.SEAT }));

@@ -2,15 +2,23 @@ import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Assets } from '../core/Assets';
 import { CONFIG } from '../data/config';
+import { lookMap } from './Looks';
 const D = THREE.MathUtils.damp, HEIGHT = 2.0;
 /** O que a visao precisa saber do corpo: o jogador local ou um remoto. */
 export interface Body { facing: number; vel: { y: number }; speed: number; grounded: boolean; swimming: boolean; dashing: number }
-export interface Pose { aboard: boolean; dead: boolean; win: boolean; blink: boolean; roll: number }
+export interface Pose { aboard: boolean; dead: boolean; win: boolean; blink: boolean; roll: number; /** montado: na onca (sentado) ou segurando a tartaruga */ ride?: 'jag' | 'sea' }
+/** Ajustes de osso por montaria: [osso, eixo x, y, z em radianos], aplicados sobre a pose de repouso. */
+/** Altura do assento na onca e distancia da tartaruga a frente do jogador. */
+export const SEAT = { jag: .5, sea: 1.85, turtle: 1.3 };
+export const RIDE: Record<'jag' | 'sea', [string, number, number, number][]> = {
+  jag: [['Hips', 0, 0, 0], ['Spine', .15, 0, 0], ['Spine1', 0, 0, 0], ['Spine2', 0, 0, 0], ['Neck', 0, 0, 0], ['Head', 0, 0, 0], ['LeftUpLeg', -.7, 0, -1.1], ['RightUpLeg', -.7, 0, 1.1], ['LeftLeg', 1.6, 0, 0], ['RightLeg', 1.6, 0, 0], ['LeftArm', 1, 0, 0], ['RightArm', 1, 0, 0]],
+  sea: [['LeftArm', -1.4, 0, 0], ['RightArm', -1.4, 0, 0]],
+};
 /** Personagem da Meshy com animacoes de esqueleto. Le o controlador, nunca o altera. */
 export class PlayerView {
-  root = new THREE.Group(); stepCb: () => void = () => {}; private h: THREE.Object3D; private mix: THREE.AnimationMixer; private act: Record<string, THREE.AnimationAction> = {}; private w: Record<string, number> = {}; private hand!: THREE.Object3D; private oar: THREE.Mesh; private coco: THREE.Mesh; private blob: THREE.Mesh; private atk = 0; private thr = 0; private sq = 1; private sv = 0; private lean = 0; private step = 0; private slash: THREE.AnimationAction; private arc: THREE.Mesh; private q = new THREE.Quaternion(); private v = new THREE.Vector3(); private base = 1; private geos: THREE.BufferGeometry[] = []; private ghosts: THREE.Mesh[] = [];
-  constructor(private scene: THREE.Scene, a: Assets, tint?: string) {
-    const H = this.h = clone(a.hero.scene), mat = new THREE.MeshStandardMaterial({ map: a.hero.map, roughness: .8, color: tint ?? '#ffffff' }), ghost = new THREE.MeshBasicMaterial({ color: '#ffd23f', depthFunc: THREE.GreaterDepth, depthWrite: false }); const sk: THREE.SkinnedMesh[] = []; H.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sk.push(o as THREE.SkinnedMesh); if (/RightHand$/.test(o.name)) this.hand = o; });
+  root = new THREE.Group(); private bones: Record<string, THREE.Object3D> = {}; private rest: Record<string, THREE.Quaternion> = {}; private rq = new THREE.Quaternion(); private re = new THREE.Euler(); private rw = 0; stepCb: () => void = () => {}; private h: THREE.Object3D; private mix: THREE.AnimationMixer; private act: Record<string, THREE.AnimationAction> = {}; private w: Record<string, number> = {}; private hand!: THREE.Object3D; private oar: THREE.Mesh; private coco: THREE.Mesh; private blob: THREE.Mesh; private atk = 0; private thr = 0; private sq = 1; private sv = 0; private lean = 0; private step = 0; private slash: THREE.AnimationAction; private arc: THREE.Mesh; private q = new THREE.Quaternion(); private v = new THREE.Vector3(); private base = 1; private geos: THREE.BufferGeometry[] = []; private ghosts: THREE.Mesh[] = [];
+  constructor(private scene: THREE.Scene, a: Assets, look = 0) {
+    const H = this.h = clone(a.hero.scene), mat = this.mat = new THREE.MeshStandardMaterial({ map: lookMap(a.hero.map, look), roughness: .8 }), ghost = new THREE.MeshBasicMaterial({ color: '#ffd23f', depthFunc: THREE.GreaterDepth, depthWrite: false }); const sk: THREE.SkinnedMesh[] = []; H.traverse(o => { if ((o as THREE.Bone).isBone) { const n = o.name.replace(/^mixamorig:?/, ''); this.bones[n] = o; this.rest[n] = o.quaternion.clone(); } if ((o as THREE.SkinnedMesh).isSkinnedMesh) sk.push(o as THREE.SkinnedMesh); if (/RightHand$/.test(o.name)) this.hand = o; });
     const bb = new THREE.Box3().setFromObject(H); this.base = HEIGHT / (bb.max.y - bb.min.y);
     for (const m of sk) { m.material = mat; m.castShadow = true; m.renderOrder = 3; m.frustumCulled = false; const g = new THREE.SkinnedMesh(m.geometry, ghost); g.bind(m.skeleton, m.bindMatrix); this.ghosts.push(g); g.renderOrder = 2; g.frustumCulled = false; m.parent!.add(g); g.position.copy(m.position); g.quaternion.copy(m.quaternion); g.scale.copy(m.scale); }
     this.root.add(H); scene.add(this.root); this.mix = new THREE.AnimationMixer(H);
@@ -22,6 +30,9 @@ export class PlayerView {
     this.arc = new THREE.Mesh(new THREE.RingGeometry(.75, 1.9, 24, 1, 0, 2.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff6d8', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); scene.add(this.arc);
     this.blob = new THREE.Mesh(new THREE.CircleGeometry(.48, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0b2030', transparent: true, opacity: .28, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); scene.add(this.blob);
   }
+  private mat!: THREE.MeshStandardMaterial; look = -1;
+  /** Troca roupa, cabelo e pele. */
+  setLook(i: number) { if (i === this.look) return; this.look = i; this.mat.map = lookMap(this.as.hero.map, i); this.mat.needsUpdate = true; }
   /** Troca a arma da mao: remo ou lanca. */
   private as: Assets; private spearOn = false; private held = '';
   weapon(spear: boolean) { this.spearOn = spear; this.hold(); }
@@ -34,7 +45,7 @@ export class PlayerView {
     const on = p.dead ? 'dead' : p.win ? 'cheer' : p.aboard ? 'idle' : c.swimming ? 'swim' : air || dash ? 'jump' : s > 3.6 ? 'run' : s > .4 ? 'walk' : 'idle';
     for (const n in this.act) { if (n === 'slash') continue; this.w[n] = D(this.w[n], n === on ? 1 : 0, 14, dt); this.act[n].setEffectiveWeight(this.w[n] < .01 ? 0 : this.w[n]); }
     this.act.run.timeScale = s / CONFIG.player.run * 1.12; this.act.walk.timeScale = Math.max(.6, s / 1.9); this.act.swim.timeScale = .7 + s * .35; this.act.dead.timeScale = on === 'dead' ? 1.5 : 0; this.act.jump.time = dash ? .8 : THREE.MathUtils.clamp(.8 - c.vel.y * .02, .6, 1.02);
-    this.slash.time = .52 + (1 - hit) * .72; this.slash.setEffectiveWeight(hit > 0 ? 25 * Math.min(1, hit * 5) : 0); this.mix.update(dt);
+    this.slash.time = .52 + (1 - hit) * .72; this.slash.setEffectiveWeight(hit > 0 ? 25 * Math.min(1, hit * 5) : 0); this.mix.update(dt); this.rw = D(this.rw, p.ride ? 1 : 0, 10, dt); if (this.rw > .01) { const r = RIDE[p.ride ?? 'jag']; for (const [n, x, y, z] of r) { const b = this.bones[n]; if (!b) continue; this.rq.copy(this.rest[n]).multiply(new THREE.Quaternion().setFromEuler(this.re.set(x, y, z))); b.quaternion.slerp(this.rq, this.rw); } }
     if (c.grounded && s > 1.5 && (this.step += dt * s) > 2) { this.step = 0; this.stepCb(); }
     this.lean = D(this.lean, dash ? .5 : 0, 14, dt); this.h.rotation.set(this.lean, c.facing, 0, 'YXZ'); this.h.position.y = c.swimming ? .28 : 0; this.root.rotation.z = 0; this.sv += (1 - this.sq) * 260 * dt - this.sv * 15 * dt; this.sq = THREE.MathUtils.clamp(this.sq + this.sv * dt, .74, 1.22); const k = this.base; this.h.scale.set(k / Math.sqrt(this.sq), k * this.sq, k / Math.sqrt(this.sq)); this.h.visible = !p.blink; for (const g of this.ghosts) g.visible = !p.aboard && !c.swimming;
     // remo: nas costas ao andar, na mao ao atacar

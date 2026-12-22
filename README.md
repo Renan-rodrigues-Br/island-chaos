@@ -85,3 +85,9 @@ Piratas (`src/enemies/Pirates.ts` e so o encaixe), anuncios e progresso na conta
 | `blender/` | scripts e .blend dos modelos; `hero.blend` e o personagem da Meshy |
 
 Abrir com `#test` no fim do endereco expoe `window.game` para testes automaticos.
+
+## Bonecos
+
+8 visuais (Clássico, Mar, Selva, Coral, Uva, Sol, Noite, Lima): o menu tem ◀ ▶ para escolher, e a escolha fica salva. Cada visual repinta colete, short, cabelo e pele sobre a mesma textura (`src/player/Looks.ts`). No cooperativo ninguém fica igual: se dois escolhem o mesmo, quem chegou depois na sala usa o próximo livre.
+
+Montaria: na onça o boneco senta com as pernas para os lados e as mãos à frente, sem o balanço do idle; na tartaruga ele nada atrás dela segurando o casco (`RIDE` e `SEAT` em `PlayerView.ts`).
