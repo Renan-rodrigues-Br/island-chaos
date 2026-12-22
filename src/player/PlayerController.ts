@@ -12,7 +12,7 @@ const C = CONFIG.player;
 export class PlayerController {
   pos = new THREE.Vector3(); prev = new THREE.Vector3(); vel = new THREE.Vector3(); facing = 0;
   /** Quando montado (barco), outro sistema move o jogador. */
-  mounted = false; /** preso a uma arvore ou escada */ held = false; stun = 0; /** debaixo de um abrigo: o vento nao empurra */ sheltered = false;
+  mounted = false; /** preso a uma arvore ou escada */ held = false; stun = 0; /** debaixo de um abrigo: o vento nao empurra */ sheltered = false; /** montado na onca: corre mais */ boost = 1; /** tartaruga ajuda a nadar */ swimBoost = 1;
   grounded = false; swimming = false; dashing = 0; dashCd = 0; fallSpeed = 0;
   on: (e: PlayerEvent) => void = () => {};
   private body: RAPIER.RigidBody; private col: RAPIER.Collider; private kcc: RAPIER.KinematicCharacterController;
@@ -29,7 +29,7 @@ export class PlayerController {
     if (m > .05 && this.stun <= 0) this.dir.set(inp.x / m, inp.y / m);
     const deep = L - heightAt(this.pos.x, this.pos.z) > C.floatDepth - .1, wasSwim = this.swimming; this.swimming = deep && this.pos.y < L - C.floatDepth + (wasSwim ? .45 : .05) && v.y < 4;
     if (this.swimming && !wasSwim) { this.on('splash'); this.dashing = 0; }
-    const sp = this.swimming ? C.swim * m : m > .55 ? C.run * Math.min(1, m * 1.08) : C.walk * m / .55, ac = (this.grounded || this.swimming ? C.accel : C.airAccel) * dt;
+    const sp = (this.swimming ? C.swim * m * this.swimBoost : m > .55 ? C.run * Math.min(1, m * 1.08) : C.walk * m / .55) * (this.swimming ? 1 : this.boost), ac = (this.grounded || this.swimming ? C.accel : C.airAccel) * dt;
     if (this.stun <= 0) { const tx = m > .05 ? this.dir.x * sp : 0, tz = m > .05 ? this.dir.y * sp : 0, dx = tx - v.x, dz = tz - v.z, dl = Math.hypot(dx, dz); if (dl > ac) { v.x += dx / dl * ac; v.z += dz / dl * ac; } else { v.x = tx; v.z = tz; } }
     if (inp.takeDash() && this.dashCd <= 0 && !this.swimming && (this.grounded || this.airDash)) { this.dashing = C.dashTime; this.dashCd = C.dashCooldown; if (!this.grounded) this.airDash = false; this.on('dash'); }
     if (this.swimming) { const b = seaLimit(this.pos.x, this.pos.z, 5); if (b.over > 0) { v.x += b.nx * 60 * dt; v.z += b.nz * 60 * dt; } v.y += ((L - C.floatDepth - this.pos.y) * 30 - v.y * 7) * dt; v.y = Math.min(v.y, 9); }

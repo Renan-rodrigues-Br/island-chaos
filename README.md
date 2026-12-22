@@ -55,6 +55,12 @@ Um aparelho, o anfitriao, manda no mundo (`Game.run`); cada aparelho so move o p
 - Fogueira acesa = circulo seguro de 6 m (`Fires.lit`): monstro nao entra e aparece o escudo.
 - `src/data/missions.ts`: 3 missoes do dia, iguais para todos na mesma data, pagam conchas e XP. Ficam no menu e na pausa.
 
+## Animais (Etapa C)
+- `src/pets/Pets.ts`: papagaio (nivel 5, 3 frutas), tartaruga (nivel 5, 2 peixes crus), onca (nivel 10, 5 assados + coleira da forja).
+- Domado: segue o dono e fica salvo no aparelho (`save.pets`), volta em toda partida. O anfitriao simula todos.
+- Papagaio mostra os baus no mapa; tartaruga faz nadar 1,9x mais rapido e protege no mar; onca briga com siris e morcegos e pode ser montada (1,75x).
+- Onca sem vida vira filhote e cresce no proximo amanhecer.
+
 ## Pendente
 Piratas (`src/enemies/Pirates.ts` e so o encaixe), anuncios e progresso na conta da CrazyGames, testes com o SDK real.
 

@@ -13,7 +13,7 @@ export type Command =
   | { t: 'say'; q: number } | { t: 'hurt'; d: number } | { t: 'strike'; ids: number[]; stomp?: boolean } | { t: 'throw'; f: [number, number, number]; to: [number, number, number]; T: number; can: boolean } | { t: 'helm' } | { t: 'reap'; node: number }
   | { t: 'open'; chest: number } | { t: 'board' } | { t: 'leave' }
   | { t: 'light'; fire: number } | { t: 'craft'; id: CraftId; x: number; z: number } | { t: 'hit'; node: number } | { t: 'climb'; node: number } | { t: 'ladder'; struct: number } | { t: 'cook'; fire: number } | { t: 'grab'; fire: number }
-  | { t: 'take'; item: number } | { t: 'eat'; k?: 'fruit' | 'roast' } | { t: 'toss'; k: keyof Bag } | { t: 'store'; k: keyof Bag } | { t: 'fetch'; k: keyof Bag };
+  | { t: 'take'; item: number } | { t: 'eat'; k?: 'fruit' | 'roast' } | { t: 'pets'; k: [string, number][] } | { t: 'tame'; pet: number } | { t: 'ride'; pet: number } | { t: 'toss'; k: keyof Bag } | { t: 'store'; k: keyof Bag } | { t: 'fetch'; k: keyof Bag };
 type V2 = [number, number];
 export interface Snapshot {
   v: 1; seed: number; time: number; coins: number; chests: boolean[]; prize: boolean;

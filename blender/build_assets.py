@@ -345,6 +345,34 @@ for n,sx in(('batWingL',1),('batWingR',-1)):
   P=[box((sx*.5,.02,.02),(.66,.4,.03),BT,bev=.012,col2=BT2)]+[box((sx*(.28+.2*k),-.12,.03),(.03,.36,.04),'3A2660',rot=(0,0,sx*(.3-.25*k)),bev=.01) for k in range(3)]
   join(n,P,(sx*.18,0,.02),bt)
 
+# ---------- ANIMAIS DOMAVEIS (expansao) ----------
+JG='F2B33D';JG2='FFD27A';SP='3B2414'
+jg=empty('jaguar')
+P=[sph((0,0,.62),(.34,.72,.32),JG,s=16,col2=JG2), sph((0,.1,.5),(.27,.55,.2),'FFF1D0',s=12)]
+P+=[sph((0,-.82,.82),(.27,.3,.25),JG,s=14,col2=JG2), sph((0,-1.05,.76),(.15,.13,.11),'FFF1D0',s=10), sph((0,-1.16,.8),(.05,.035,.035),SP,s=7)]
+for sx in(-1,1):
+  P+=[cyl((sx*.16,-.78,1.08),.08,.02,.14,JG,v=7), sph((sx*.11,-1.04,.9),(.05,.03,.045),'2E7D32',s=8), sph((sx*.11,-1.07,.9),(.022,.015,.03),DK,s=6)]
+random.seed(11)
+for k in range(22):
+  a=random.uniform(0,6.283); y=random.uniform(-.55,.6); P.append(sph((math.cos(a)*.31,y,.62+math.sin(a)*.28),(.055,.055,.03),SP,s=6))
+join('jagBody',P,(0,0,.6),jg)
+join('jagTail',[cyl((0,.95,.72),.06,.04,.7,JG,rot=(-1.0,0,0),v=8,col2=SP), sph((0,1.25,.95),.055,SP,s=7)],(0,.68,.7),jg)
+for n,x,y in(('jagLegFL',.18,-.5),('jagLegFR',-.18,-.5),('jagLegBL',.18,.5),('jagLegBR',-.18,.5)):
+  join(n,[cyl((x,y,.3),.085,.07,.5,JG,v=8,col2=JG2), sph((x,y-.04,.06),(.09,.12,.06),'FFF1D0',s=8)],(x,y,.55),jg)
+pa=empty('parrot')
+P=[sph((0,0,.2),(.13,.15,.2),'E8432E',s=12,col2='FF7A4A'), sph((0,-.08,.42),(.12,.12,.12),'E8432E',s=12), cyl((0,-.2,.4),.045,.0,.1,'FFD23F',rot=(math.pi/2+.4,0,0),v=7), cyl((0,.16,.0),.06,.02,.35,'2D7FD8',rot=(.5,0,0),v=6,col2='4FD6E8')]
+for sx in(-1,1): P+=[sph((sx*.06,-.16,.47),.03,'FFFFFF',s=7), sph((sx*.065,-.18,.47),.015,DK,s=6)]
+join('parBody',P,(0,0,.2),pa)
+for n,sx in(('parWingL',1),('parWingR',-1)):
+  join(n,[sph((sx*.15,.04,.24),(.05,.15,.13),'2DB34A',s=9,col2='FFD23F')],(sx*.1,0,.3),pa)
+tu=empty('turtle')
+P=[sph((0,0,.22),(.5,.6,.26),'3E8F4E',s=16,col2='7ED65A'), sph((0,0,.12),(.48,.56,.1),'E8D7A0',s=12)]
+for (x,y) in((0,0),(.22,.2),(-.22,.2),(.22,-.2),(-.22,-.2),(0,.38),(0,-.38)): P.append(cyl((x,y,.4),.12,.1,.06,'2D6E3B',v=6))
+P+=[sph((0,-.7,.18),(.15,.18,.13),'9ACD62',s=12), sph((.07,-.82,.24),.025,DK,s=6), sph((-.07,-.82,.24),.025,DK,s=6)]
+join('turShell',P,(0,0,.2),tu)
+for n,sx,y in(('turFinL',1,-.3),('turFinR',-1,-.3)):
+  join(n,[sph((sx*.55,y,.12),(.24,.1,.04),'9ACD62',s=9)],(sx*.38,y,.14),tu)
+
 for o in bpy.data.objects:
   if o.type=='MESH':
     o.data.color_attributes.active_color_index=0; o.data.color_attributes.render_color_index=0
