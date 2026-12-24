@@ -21,7 +21,7 @@ const PARTS: Record<PetKind, string[]> = { jaguar: ['jagLegFL', 'jagLegFR', 'jag
 export interface Owner { id: string; pos: THREE.Vector3; face: number; swimming: boolean; alive: boolean }
 export class Pet {
   pos = new THREE.Vector3(0, -50, 0); yaw = 0; st: St = 'off'; owner = ''; rider = ''; hearts = 0; hp = 1; cub = false; wild: boolean; g: THREE.Object3D; private p: THREE.Object3D[] = []; private ms: THREE.Mesh[] = []; private ph = Math.random() * 6; private t = 0; private hit = 0; private flash = 0; private speed = 0; private n = new THREE.Vector3(); private ny = 0; private foe: Target | null = null; private v = new THREE.Vector3();
-  constructor(scene: THREE.Scene, private as: Assets, readonly kind: PetKind, readonly home: THREE.Vector3 | null, private api: Api) { this.wild = !!home; this.g = as.get(kind).clone(true); const P: Record<string, THREE.Object3D> = {}; this.g.traverse(c => { P[c.name] = c; if ((c as THREE.Mesh).isMesh) { c.castShadow = true; this.ms.push(c as THREE.Mesh); } }); this.p = PARTS[kind].map(k => P[k]); scene.add(this.g); this.reset(); }
+  constructor(scene: THREE.Scene, private as: Assets, readonly kind: PetKind, readonly home: THREE.Vector3 | null, private api: Api) { this.wild = !!home; this.g = as.get(kind).clone(true); const P: Record<string, THREE.Object3D> = {}; this.g.traverse(c => { P[c.name] = c; if ((c as THREE.Mesh).isMesh) { c.castShadow = true; if (kind === 'parrot') c.renderOrder = 4; this.ms.push(c as THREE.Mesh); } }); this.p = PARTS[kind].map(k => P[k]); this.g.rotation.order = 'YXZ'; scene.add(this.g); this.reset(); }
   get active() { return this.st !== 'off'; }
   get tame() { return !!this.owner; }
   get canRide() { return (this.kind === 'jaguar' && !this.cub) || this.kind === 'turtle'; }
@@ -50,7 +50,7 @@ export class Pet {
       this.walk(this.n.x, this.n.z, 1.6, dt); return;
     }
     const o = owner.pos, f = owner.face;
-    if (this.kind === 'parrot') { const sx = Math.cos(f) * .32, sz = -Math.sin(f) * .32; this.pos.lerp(this.v.set(o.x + sx, o.y + 1.62, o.z + sz), Math.min(1, dt * 14)); this.yaw = f; this.speed = 0; this.st = 'follow'; return; }
+    if (this.kind === 'parrot') { const sx = Math.cos(f) * .85 - Math.sin(f) * .35, sz = -Math.sin(f) * .85 - Math.cos(f) * .35; this.pos.lerp(this.v.set(o.x + sx, o.y + 2.05, o.z + sz), Math.min(1, dt * 6)); this.yaw = f; this.speed = 0; this.st = 'follow'; return; }
     if (this.kind === 'turtle') { this.st = 'follow'; const s = owner.swimming ? this.v.set(o.x - Math.sin(f) * 1.8, 0, o.z - Math.cos(f) * 1.8) : this.shore(o); if (Math.hypot(s.x - this.pos.x, s.z - this.pos.z) > 25 && Pet.deep(s.x, s.z)) this.pos.set(s.x, 0, s.z); if (this.walk(s.x, s.z, owner.swimming ? 8 : 5, dt) < .6) this.speed = 0; return; }
     if (Math.hypot(o.x - this.pos.x, o.z - this.pos.z) > 22) this.pos.set(o.x - Math.sin(f) * 2, o.y, o.z - Math.cos(f) * 2);
     if (this.kind === 'jaguar' && !this.cub) { // procura briga perto do dono
@@ -71,10 +71,10 @@ export class Pet {
   place(p: THREE.Vector3, face: number, speed: number) { this.pos.copy(p); this.n.copy(p); this.yaw = face; this.ny = face; this.speed = speed; }
   view(dt: number) {
     if (!this.g.visible) return; const sp = this.speed, k = this.kind; this.ph += dt * (k === 'parrot' ? 6 : 3 + sp * 1.7); const s = Math.sin(this.ph), sc = (k === 'jaguar' ? 1.15 : k === 'turtle' ? 1 : 1.1) * (this.cub ? .55 : 1);
-    this.g.position.set(this.pos.x, this.pos.y + (k === 'parrot' ? Math.abs(s) * .02 : sp > .5 ? Math.abs(s) * .06 : 0), this.pos.z); this.g.rotation.set(0, this.yaw, 0); this.g.scale.setScalar(sc * (k === 'turtle' && this.st === 'ride' ? SEAT.turtle : 1));
+    this.g.position.set(this.pos.x, this.pos.y + (k === 'parrot' ? 0 : sp > .5 ? Math.abs(s) * .06 : 0), this.pos.z); this.g.rotation.set(0, this.yaw, 0); this.g.scale.setScalar(sc * (k === 'turtle' && this.st === 'ride' ? SEAT.turtle : 1));
     const [a, b, c, d, e] = this.p, run = Math.min(1, sp / 4);
     if (k === 'jaguar') { a.rotation.x = s * .8 * run; d.rotation.x = s * .8 * run; b.rotation.x = -s * .8 * run; c.rotation.x = -s * .8 * run; e.rotation.x = Math.sin(this.ph * .5) * .25 - run * .3; }
-    else if (k === 'parrot') { const fl = this.tame ? Math.sin(this.ph * 2) * .1 : Math.sin(this.ph * 3) * .7; a.rotation.y = fl; b.rotation.y = -fl; }
+    else if (k === 'parrot') { const fly = this.tame || this.st === 'flee', fl = fly ? Math.sin(this.ph * 3.2) * .9 : Math.sin(this.ph) * .06; a.rotation.set(0, 0, fl); b.rotation.set(0, 0, -fl); this.g.position.y += fly ? Math.sin(this.ph * .8) * .08 : 0; this.g.rotation.x = fly ? .25 : 0; }
     else { a.rotation.y = s * .5 * Math.max(.3, run); b.rotation.y = -s * .5 * Math.max(.3, run); }
     const m = this.flash > 0 ? this.as.flash : this.as.material; for (const q of this.ms) q.material = m;
   }

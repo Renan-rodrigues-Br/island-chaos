@@ -6,13 +6,14 @@ import { lookMap } from './Looks';
 const D = THREE.MathUtils.damp, HEIGHT = 2.0;
 /** O que a visao precisa saber do corpo: o jogador local ou um remoto. */
 export interface Body { facing: number; vel: { y: number }; speed: number; grounded: boolean; swimming: boolean; dashing: number }
-export interface Pose { aboard: boolean; dead: boolean; win: boolean; blink: boolean; roll: number; /** montado: na onca (sentado) ou segurando a tartaruga */ ride?: 'jag' | 'sea' }
+export interface Pose { aboard: boolean; dead: boolean; win: boolean; blink: boolean; roll: number; /** montado: na onca (sentado) ou segurando a tartaruga */ ride?: 'jag' | 'sea' | 'fish' }
 /** Ajustes de osso por montaria: [osso, eixo x, y, z em radianos], aplicados sobre a pose de repouso. */
 /** Altura do assento na onca e distancia da tartaruga a frente do jogador. */
 export const SEAT = { jag: .5, sea: 1.85, turtle: 1.3 };
-export const RIDE: Record<'jag' | 'sea', [string, number, number, number][]> = {
+export const RIDE: Record<'jag' | 'sea' | 'fish', [string, number, number, number][]> = {
   jag: [['Hips', 0, 0, 0], ['Spine', .15, 0, 0], ['Spine1', 0, 0, 0], ['Spine2', 0, 0, 0], ['Neck', 0, 0, 0], ['Head', 0, 0, 0], ['LeftUpLeg', -.7, 0, -1.1], ['RightUpLeg', -.7, 0, 1.1], ['LeftLeg', 1.6, 0, 0], ['RightLeg', 1.6, 0, 0], ['LeftArm', 1, 0, 0], ['RightArm', 1, 0, 0]],
   sea: [['LeftArm', -1.4, 0, 0], ['RightArm', -1.4, 0, 0]],
+  fish: [['Hips', 0, 0, 0], ['Spine', 0, 0, 0], ['Spine1', 0, 0, 0], ['Spine2', 0, 0, 0], ['Neck', .15, 0, 0], ['Head', 0, 0, 0], ['LeftArm', .9, 0, -.25], ['RightArm', .9, 0, .25], ['LeftForeArm', 0, 0, 0], ['RightForeArm', 0, 0, 0]],
 };
 /** Personagem da Meshy com animacoes de esqueleto. Le o controlador, nunca o altera. */
 export class PlayerView {
@@ -38,7 +39,11 @@ export class PlayerView {
   weapon(spear: boolean) { this.spearOn = spear; this.hold(); }
   /** Machado ou picareta na mao quando ha algo para cortar perto. */
   tool(n: string | null) { this.held = n ?? ''; this.hold(); }
-  private hold() { const g = this.held ? this.as.geo(this.held) : this.geos[this.spearOn ? 1 : 0]; if (this.oar.geometry !== g) this.oar.geometry = g; }
+  /** Vara na mao (rod0/rod1) e quanto a linha esta puxando (0..1). */
+  rod(n: string, t = 0) { this.rodOn = n; this.rodT += (t - this.rodT) * .25; this.hold(); }
+  private rodOn = ''; private rodT = 0; private static TIP: Record<string, number> = { rod0: 2.1, rod1: 2.25 };
+  rodTip(v: THREE.Vector3) { this.oar.updateMatrixWorld(); return this.oar.localToWorld(v.set(0, PlayerView.TIP[this.rodOn] ?? 2, 0)); }
+  private hold() { const g = this.rodOn ? this.as.geo(this.rodOn) : this.held ? this.as.geo(this.held) : this.geos[this.spearOn ? 1 : 0]; if (this.oar.geometry !== g) this.oar.geometry = g; }
   squash(v: number) { this.sv = v; } attack() { this.atk = 1; } throwing() { this.thr = 1; } reset() { this.act.dead.reset().play().setEffectiveWeight(0); this.w.dead = 0; this.atk = this.thr = 0; }
   update(c: Body, pos: THREE.Vector3, dt: number, groundY: number, p: Pose) {
     const s = p.aboard ? 0 : c.speed, air = !c.grounded && !c.swimming && !p.aboard, dash = c.dashing > 0; this.root.position.copy(pos); this.atk = Math.max(0, this.atk - dt / .34); this.thr = Math.max(0, this.thr - dt / .34); const hit = Math.max(this.atk, this.thr);
@@ -49,7 +54,7 @@ export class PlayerView {
     if (c.grounded && s > 1.5 && (this.step += dt * s) > 2) { this.step = 0; this.stepCb(); }
     this.lean = D(this.lean, dash ? .5 : 0, 14, dt); this.h.rotation.set(this.lean, c.facing, 0, 'YXZ'); this.h.position.y = c.swimming ? .28 : 0; this.root.rotation.z = 0; this.sv += (1 - this.sq) * 260 * dt - this.sv * 15 * dt; this.sq = THREE.MathUtils.clamp(this.sq + this.sv * dt, .74, 1.22); const k = this.base; this.h.scale.set(k / Math.sqrt(this.sq), k * this.sq, k / Math.sqrt(this.sq)); this.h.visible = !p.blink; for (const g of this.ghosts) g.visible = !p.aboard && !c.swimming;
     // remo: nas costas ao andar, na mao ao atacar
-    this.root.updateMatrixWorld(true); const f = c.facing, sh = !p.aboard && !c.swimming && !p.dead && !p.win; this.oar.visible = this.h.visible && sh && this.thr <= 0; if (this.atk > 0) { this.hand.getWorldPosition(this.oar.position); const t = 1 - this.atk, an = f + 1.5 - t * 3; this.v.set(Math.sin(an), .12, Math.cos(an)).normalize(); this.q.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, this.v); this.oar.quaternion.copy(this.q); } else { this.oar.position.set(pos.x - Math.sin(f) * .34, pos.y + .62, pos.z - Math.cos(f) * .34); this.oar.rotation.set(-.12, f, .55, 'YXZ'); }
+    this.root.updateMatrixWorld(true); const f = c.facing, sh = !p.aboard && !c.swimming && !p.dead && !p.win; this.oar.visible = this.h.visible && sh && this.thr <= 0; if (this.atk > 0) { this.hand.getWorldPosition(this.oar.position); const t = 1 - this.atk, an = f + 1.5 - t * 3; this.v.set(Math.sin(an), .12, Math.cos(an)).normalize(); this.q.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, this.v); this.oar.quaternion.copy(this.q); } else { this.oar.position.set(pos.x - Math.sin(f) * .34, pos.y + .62, pos.z - Math.cos(f) * .34); this.oar.rotation.set(-.12, f, .55, 'YXZ'); } if (this.rodOn) { this.oar.visible = this.h.visible && !p.dead; this.hand.getWorldPosition(this.oar.position); const el = .8 - this.rodT * .6; this.v.set(Math.sin(f) * Math.cos(el), Math.sin(el), Math.cos(f) * Math.cos(el)); this.q.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, this.v); this.oar.quaternion.copy(this.q); this.oar.position.addScaledVector(this.v, -.4); }
     this.coco.visible = this.thr > .55; if (this.coco.visible) this.hand.getWorldPosition(this.coco.position); const am = this.arc.material as THREE.MeshBasicMaterial; am.opacity = this.atk > 0 ? Math.sin(Math.min(1, (1 - this.atk) * 1.4) * Math.PI) * .75 : 0; this.arc.visible = am.opacity > .01; this.arc.position.set(pos.x, pos.y + .85, pos.z); this.arc.rotation.y = f - Math.PI / 2 - 1.25;
     this.blob.position.set(pos.x, groundY + .04, pos.z); this.blob.visible = !c.swimming && !p.aboard && groundY > -.6; this.blob.scale.setScalar(THREE.MathUtils.clamp(1 - (pos.y - groundY) * .08, .4, 1));
   }

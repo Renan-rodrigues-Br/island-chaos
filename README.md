@@ -91,3 +91,9 @@ Abrir com `#test` no fim do endereco expoe `window.game` para testes automaticos
 8 visuais (Clássico, Mar, Selva, Coral, Uva, Sol, Noite, Lima): o menu tem ◀ ▶ para escolher, e a escolha fica salva. Cada visual repinta colete, short, cabelo e pele sobre a mesma textura (`src/player/Looks.ts`). No cooperativo ninguém fica igual: se dois escolhem o mesmo, quem chegou depois na sala usa o próximo livre.
 
 Montaria: na onça o boneco senta com as pernas para os lados e as mãos à frente, sem o balanço do idle; na tartaruga ele nada atrás dela segurando o casco (`RIDE` e `SEAT` em `PlayerView.ts`).
+
+## Pesca
+
+Vara de pescar (nível 2, bancada 1: 3 madeiras e 2 folhas) e molinete (nível 6, bancada 2: 2 ferros, 2 madeiras e 2 folhas). De frente para a água, "🎣 Pescar" arremessa; quando morde, toque ⚔️ para fisgar e segure ⚔️ para puxar. Na luta o peixe dispara e puxa: se a linha passa do limite por um tempo ela arrebenta, se a linha acaba ele escapa, e puxar para o lado contrário dele cansa o peixe. Peixes por profundidade: sardinha (raso), robalo (médio), garoupa (fundo), atum (alto-mar ou barco, molinete), peixe dourado (noite, molinete, +15 conchas). O baú afundado (bolhas no mar entre a ilha e a Ilha Negra) só sai com molinete e dá ferro, obsidiana e pederneira. Dá para pescar do barco parado. A luta roda no aparelho de quem pesca; o anfitrião confere a captura (vara, intervalo, baú ainda no fundo). Missão do dia: pescar 3 peixes.
+
+Papagaio: voa ao lado do dono, à altura da cabeça, sem cobrir o rosto.
