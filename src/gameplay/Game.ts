@@ -64,7 +64,7 @@ import { LocalSaveStore, type SaveStore } from '../data/save';
 import { CONFIG } from '../data/config';
 import { CAMP, ISLE2, OCTO, RAMPS, SPAWN } from '../data/layout';
 import { S, lang } from '../data/strings';
-import { LOOKS, lookOk, resolveLooks } from '../player/Looks';
+import { LOOKS, isGirl, lookOk, resolveLooks, sameKind } from '../player/Looks';
 type State = 'load' | 'menu' | 'play' | 'pause' | 'ending' | 'dying' | 'results';
 const C = CONFIG.combat, V = CONFIG.survival;
 /** Monta os sistemas e cuida das regras da partida. */
@@ -93,7 +93,7 @@ export class Game {
     this.director = new Director(this.events, this.crabs); const sx = CAMP.x - 3.2, sz = CAMP.z - 2.6, sy = heightAt(sx, sz); this.box.set(sx, sy, sz); { const bx = CAMP.x - 4.2, bz = CAMP.z + 2.2, by = heightAt(bx, bz); this.bench.set(bx, by, bz); const m = this.benchM = a.mesh('bench0'); m.position.copy(this.bench); m.rotation.y = .5; m.scale.setScalar(1.2); this.scene.add(m); this.ph.box(bx, by + .5, bz, .92, .5, .55, .5); this.props.solids.push([bx, bz, 1]); } for (const n of ['chestBase', 'chestLid']) { const m = a.mesh(n); m.position.copy(a.get(n).position).multiplyScalar(1.15).add(this.box); m.scale.setScalar(1.15); this.scene.add(m); } this.ph.box(sx, sy + .4, sz, .55, .42, .38); this.props.solids.push([sx, sz, .7]);
     this.square = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .4, depthWrite: false, depthTest: false })); this.square.visible = false; this.scene.add(this.square);
     this.arrow = new THREE.Mesh(new THREE.ConeGeometry(.32, .9, 4).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#19d873' })); this.arrow.visible = false; this.arrow.renderOrder = 5; this.scene.add(this.arrow);
-    this.ph.step(); this.player.teleport(SPAWN.x, SPAWN.z); this.ui.buildMap(); this.ui.progress(1); await sdk; this.site.loading(true); this.wire(); this.snd.setSite(this.site.mute); this.setQuality(this.quality); this.snd.setMuted(this.save.muted); { const l = lookOk(this.save.look); this.ui.lookName(LOOKS[l].name[lang], l, LOOKS.length); } this.ui.settings(this.save.muted, this.quality, this.save.says !== false); this.resize(); this.go('menu'); this.cam.snap(this.player.pos); this.gl.compile(this.scene, this.cam.cam); this.site.loading(false); this.arrive();
+    this.ph.step(); this.player.teleport(SPAWN.x, SPAWN.z); this.ui.buildMap(); this.ui.progress(1); await sdk; this.site.loading(true); this.wire(); this.snd.setSite(this.site.mute); this.setQuality(this.quality); this.snd.setMuted(this.save.muted); { const l = lookOk(this.save.look); this.ui.lookName(LOOKS[l].name[lang], sameKind(l).indexOf(l), sameKind(l).length, isGirl(l)); } if (!this.save.picked) this.ui.pickFirst(); this.ui.settings(this.save.muted, this.quality, this.save.says !== false); this.resize(); this.go('menu'); this.cam.snap(this.player.pos); this.gl.compile(this.scene, this.cam.cam); this.site.loading(false); this.arrive();
   }
   /** A unica porta que inimigos e eventos tem para mexer na partida. */
   private api(): Api {
@@ -117,7 +117,9 @@ export class Game {
   private get canTalk() { return this.site.chat && this.save.says !== false; }
   private wire() {
     const { ui, snd, input, player, boat } = this, fx = this.fx, raw = this.fxRaw, o = { signal: this.ac.signal };
-    ui.onLook = d => { const n = LOOKS.length, l = (lookOk(this.save.look) + d + n) % n; this.save.look = l; this.store.save(this.save); this.net.look = l; this.ui.lookName(LOOKS[l].name[lang], l, n); snd.click(); };
+    ui.onLook = d => { const cur = lookOk(this.save.look), g = sameKind(cur), l = g[(g.indexOf(cur) + d + g.length) % g.length]; this.setLookTo(l); snd.click(); };
+    ui.onGirl = girl => { const cur = lookOk(this.save.look); if (isGirl(cur) !== girl) this.setLookTo(sameKind(girl ? 8 : 0)[0]); snd.click(); };
+    ui.onPicked = () => { this.save.picked = true; this.store.save(this.save); snd.click(); };
     ui.on.play = () => { snd.unlock(); snd.click(); this.leaveRoom(); this.begin('adventure'); }; ui.on.piece = () => { snd.unlock(); snd.click(); this.toggleBuild(); }; ui.on.play = () => { snd.unlock(); snd.click(); this.leaveRoom(); this.begin('island'); }; ui.on.isle = () => { snd.unlock(); snd.click(); this.leaveRoom(); this.begin('island'); }; ui.on.survive = () => { snd.unlock(); snd.click(); this.leaveRoom(); this.begin('survival'); }; ui.on.restart = () => { snd.unlock(); snd.click(); if (this.coop) { if (this.rule) this.begin(); else ui.toast(S.waitHost, 2000); } else this.begin(); }; ui.on.build = () => { this.ui.toggleBag(false); this.ui.toggleCraft(); if (this.ui.crafting) this.hint('far', S.far); }; ui.on.bag = () => { this.ui.toggleCraft(false); this.ui.toggleBag(); }; ui.onCraft = i => this.craft(RECIPES[i].id); this.meMember.state.lv = this.level; ui.onItem = (k, chest) => this.item(k, chest);
     this.builds.onLost = q => { if (this.state === 'play') this.note(null, 'lost2', q.kind, 2200); }; this.director.onLevel = n => { snd.level(); ui.toast(S.lvlUp(n), 2200); if (this.rule) this.xp(null, XP.level, 'level'); }; this.director.onRaid = () => { snd.danger(); this.note(null, 'raid', 0, 1800); }; ui.on.resume = () => { snd.click(); this.go('play'); }; ui.on.menu = () => { snd.click(); this.leaveRoom(); this.reset(); this.go('menu'); }; this.wireNet(); this.myName(); ui.onSay = q => { ui.toggleSays(false); this.exec(this.myId, { t: 'say', q }); }; ui.onMute = id => { this.muted.has(id) ? this.muted.delete(id) : this.muted.add(id); }; ui.on.says = () => { this.save.says = this.save.says === false; this.persist(); }; ui.on.pause = () => this.pause(); ui.on.view = () => this.nextView(); input.onPause = () => this.state === 'pause' ? this.go('play') : this.pause();
     ui.on.sound = () => { this.save.muted = !this.save.muted; snd.setMuted(this.save.muted); this.persist(); }; ui.on.quality = () => { this.save.quality = this.quality === 'high' ? 'low' : 'high'; this.setQuality(this.save.quality); this.persist(); };
@@ -319,6 +321,7 @@ export class Game {
     const me = this.me, i = guideNext(g0, { wood: me.bag.wood, oar: me.tools.oar >= 0, boat: this.player.mounted, fire: this.fires.list.some(f => f.on && f.left > 0), rod: me.tools.rod >= 0, fish: this.fishN, pieces: this.pieces.list.filter(q => q.owner === this.myId).length, slept: this.slept, chests: this.chests });
     const n = i < 0 ? GUIDE_N : i; if (n !== g0) { this.save.guide = n; this.store.save(this.save); this.snd.level(); this.ui.toast('✅ ' + (guideText(n - 1)?.icon ?? '') + ' ' + (n >= GUIDE_N ? '🏆' : ''), 1600); }
     const t = guideText(n); this.ui.guide(t ? { ...t, n: n + 1, of: GUIDE_N } : null); }
+  private setLookTo(l: number) { this.save.look = l; this.store.save(this.save); this.net.look = l; const g = sameKind(l); this.ui.lookName(LOOKS[l].name[lang], g.indexOf(l), g.length, isGirl(l)); }
   private nearBoat() { const b = this.boat, p = this.player.pos; return b.alive && !this.player.mounted && Math.hypot(b.pos.x - p.x, b.pos.z - p.z) < CONFIG.boat.board && Math.abs(b.pos.y - p.y) < 2.4; }
   private boatCd = 0; private alarmKey = ''; private fishSide = 0; private sunkSeen = false;
   /** Ponto fundo entre a ilha e a Ilha Negra para o bau afundado. */

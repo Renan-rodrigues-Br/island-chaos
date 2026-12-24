@@ -293,6 +293,13 @@ P=[cyl((0,0,.7),.05,.04,1.4,WD2,v=6), cyl((0,0,1.45),.09,.06,.14,'5A3A1A',v=8), 
 join('pc_torch',P)
 P=[box((0,0,.15),(1.1,2.1,.3),WD2,bev=.03,seg=1), box((0,0,.36),(1,1.95,.16),'5DBA4A',bev=.06,seg=1,col2='8ED86A'), box((0,.82,.48),(.8,.34,.12),'F4EEDC',bev=.05,seg=1)]
 join('pc_bed1',P)
+P=[]
+for sx in(-1,1):
+  for k in range(5): a2=k*1.26; P.append(sph((sx*.26+math.cos(a2)*.06,.02+math.sin(a2)*.06,.2+((k%2)-.5)*.05),(.13,.13,.13),'FFFFFF',s=9,col2='DDDDDD'))
+  P.append(tor((sx*.2,.02,.15),.07,.025,'FFFFFF',rot=(0,math.pi/2*sx*.6,0),M=10,m=5))
+join('hairPuffs',P)
+P=[sph((0,0,0),(.05,.05,.05),'FF4F8B',s=8)]+[sph((sx*.09,0,.01),(.08,.035,.06),'FF6FA8',rot=(0,sx*.3,0),s=9) for sx in(-1,1)]
+join('hairBow',P)
 join('coconut',[sph((0,0,0),.17,'6B3F20',s=12,col2='9A6436')]+[sph((x,-.145,y),.026,'2E1A0E',s=7) for x,y in((-.05,.05),(.05,.05),(0,-.03))])
 join('cannon',[cyl((0,-.28,.36),.15,.2,.85,'3A3F4C',rot=(math.pi/2-.16,0,0),v=14,bev=.03), tor((0,-.69,.43),.16,.045,SO,rot=(math.pi/2-.16,0,0)), tor((0,-.1,.33),.185,.035,SO,rot=(math.pi/2-.16,0,0)), box((0,0,.12),(.42,.6,.22),W1,bev=.04,smooth=False,col2=W2), sph((0,.17,.29),.17,'3A3F4C',s=12)])
 join('heart',[sph((-.12,0,.1),(.17,.1,.17),'FF3B5C',s=12), sph((.12,0,.1),(.17,.1,.17),'FF3B5C',s=12), cyl((0,0,-.1),.0,.265,.34,'FF3B5C',v=14)])

@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Assets } from '../core/Assets';
 import { CONFIG } from '../data/config';
-import { lookMap } from './Looks';
+import { LOOKS, isGirl, lookMap } from './Looks';
 const D = THREE.MathUtils.damp, HEIGHT = 2.0;
+/** Onde o cabelo da menina fica em relacao ao osso da cabeca (em metros do mundo). */
+export const HAIR = { y: .42, s: 1.15 };
 /** O que a visao precisa saber do corpo: o jogador local ou um remoto. */
 export interface Body { facing: number; vel: { y: number }; speed: number; grounded: boolean; swimming: boolean; dashing: number }
 export interface Pose { aboard: boolean; dead: boolean; win: boolean; blink: boolean; roll: number; /** montado: na onca (sentado) ou segurando a tartaruga */ ride?: 'jag' | 'sea' | 'fish' }
@@ -33,7 +35,12 @@ export class PlayerView {
   }
   private mat!: THREE.MeshStandardMaterial; look = -1;
   /** Troca roupa, cabelo e pele. */
-  setLook(i: number) { if (i === this.look) return; this.look = i; this.mat.map = lookMap(this.as.hero.map, i); this.mat.needsUpdate = true; }
+  setLook(i: number) { if (i === this.look) return; this.look = i; this.mat.map = lookMap(this.as.hero.map, i); this.mat.needsUpdate = true; this.hairMat.color.set(LOOKS[i]?.hair || '#2a1a12'); }
+  /** Cabelo da menina: dois coques e um laco presos ao osso da cabeca. */
+  private hair = Object.assign(new THREE.Group(), { visible: false }); private hairMat = new THREE.MeshStandardMaterial({ color: '#2a1a12', roughness: .9 }); private hairOn = false;
+  private fixHair() { if (this.hairOn) return; this.hairOn = true; const a = this.as, puffs = new THREE.Mesh(a.geo('hairPuffs'), this.hairMat), bow = a.mesh('hairBow'); bow.position.set(.27, .3, -.02); bow.rotation.set(0, 0, -.5); this.hair.add(puffs, bow); for (const m of [puffs, bow]) { m.castShadow = true; m.renderOrder = 3; } this.scene.add(this.hair); }
+  private hp = new THREE.Vector3(); private hq = new THREE.Quaternion();
+  private placeHair() { const hd = this.bones.Head; if (!hd || !this.hair.visible) return; hd.getWorldPosition(this.hp); this.h.getWorldQuaternion(this.hq); this.hair.position.copy(this.hp); this.hair.position.y += HAIR.y; this.hair.quaternion.copy(this.hq); this.hair.scale.setScalar(HAIR.s); }
   /** Troca a arma da mao: remo ou lanca. */
   private as: Assets; private spearOn = false; private held = '';
   weapon(spear: boolean) { this.spearOn = spear; this.hold(); }
@@ -50,11 +57,11 @@ export class PlayerView {
     const on = p.dead ? 'dead' : p.win ? 'cheer' : p.aboard ? 'idle' : c.swimming ? 'swim' : air || dash ? 'jump' : s > 3.6 ? 'run' : s > .4 ? 'walk' : 'idle';
     for (const n in this.act) { if (n === 'slash') continue; this.w[n] = D(this.w[n], n === on ? 1 : 0, 14, dt); this.act[n].setEffectiveWeight(this.w[n] < .01 ? 0 : this.w[n]); }
     this.act.run.timeScale = s / CONFIG.player.run * 1.12; this.act.walk.timeScale = Math.max(.6, s / 1.9); this.act.swim.timeScale = .7 + s * .35; this.act.dead.timeScale = on === 'dead' ? 1.5 : 0; this.act.jump.time = dash ? .8 : THREE.MathUtils.clamp(.8 - c.vel.y * .02, .6, 1.02);
-    this.slash.time = .52 + (1 - hit) * .72; this.slash.setEffectiveWeight(hit > 0 ? 25 * Math.min(1, hit * 5) : 0); this.mix.update(dt); this.rw = D(this.rw, p.ride ? 1 : 0, 10, dt); if (this.rw > .01) { const r = RIDE[p.ride ?? 'jag']; for (const [n, x, y, z] of r) { const b = this.bones[n]; if (!b) continue; this.rq.copy(this.rest[n]).multiply(new THREE.Quaternion().setFromEuler(this.re.set(x, y, z))); b.quaternion.slerp(this.rq, this.rw); } }
+    this.slash.time = .52 + (1 - hit) * .72; this.slash.setEffectiveWeight(hit > 0 ? 25 * Math.min(1, hit * 5) : 0); this.mix.update(dt); if (!this.hairOn) this.fixHair(); this.rw = D(this.rw, p.ride ? 1 : 0, 10, dt); if (this.rw > .01) { const r = RIDE[p.ride ?? 'jag']; for (const [n, x, y, z] of r) { const b = this.bones[n]; if (!b) continue; this.rq.copy(this.rest[n]).multiply(new THREE.Quaternion().setFromEuler(this.re.set(x, y, z))); b.quaternion.slerp(this.rq, this.rw); } }
     if (c.grounded && s > 1.5 && (this.step += dt * s) > 2) { this.step = 0; this.stepCb(); }
     this.lean = D(this.lean, dash ? .5 : 0, 14, dt); this.h.rotation.set(this.lean, c.facing, 0, 'YXZ'); this.h.position.y = c.swimming ? .28 : 0; this.root.rotation.z = 0; this.sv += (1 - this.sq) * 260 * dt - this.sv * 15 * dt; this.sq = THREE.MathUtils.clamp(this.sq + this.sv * dt, .74, 1.22); const k = this.base; this.h.scale.set(k / Math.sqrt(this.sq), k * this.sq, k / Math.sqrt(this.sq)); this.h.visible = !p.blink; for (const g of this.ghosts) g.visible = !p.aboard && !c.swimming;
     // remo: nas costas ao andar, na mao ao atacar
-    this.root.updateMatrixWorld(true); const f = c.facing, sh = !p.aboard && !c.swimming && !p.dead && !p.win; this.oar.visible = this.h.visible && sh && this.thr <= 0 && (this.oarOn || this.oar.geometry === this.geos[1]); if (this.atk > 0) { this.hand.getWorldPosition(this.oar.position); const t = 1 - this.atk, an = f + 1.5 - t * 3; this.v.set(Math.sin(an), .12, Math.cos(an)).normalize(); this.q.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, this.v); this.oar.quaternion.copy(this.q); } else { this.oar.position.set(pos.x - Math.sin(f) * .34, pos.y + .62, pos.z - Math.cos(f) * .34); this.oar.rotation.set(-.12, f, .55, 'YXZ'); } if (this.rodOn) { this.oar.visible = this.h.visible && !p.dead; this.hand.getWorldPosition(this.oar.position); const el = .8 - this.rodT * .6; this.v.set(Math.sin(f) * Math.cos(el), Math.sin(el), Math.cos(f) * Math.cos(el)); this.q.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, this.v); this.oar.quaternion.copy(this.q); this.oar.position.addScaledVector(this.v, -.4); }
+    this.root.updateMatrixWorld(true); this.hair.visible = isGirl(this.look) && this.root.visible; this.placeHair(); const f = c.facing, sh = !p.aboard && !c.swimming && !p.dead && !p.win; this.oar.visible = this.h.visible && sh && this.thr <= 0 && (this.oarOn || this.oar.geometry === this.geos[1]); if (this.atk > 0) { this.hand.getWorldPosition(this.oar.position); const t = 1 - this.atk, an = f + 1.5 - t * 3; this.v.set(Math.sin(an), .12, Math.cos(an)).normalize(); this.q.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, this.v); this.oar.quaternion.copy(this.q); } else { this.oar.position.set(pos.x - Math.sin(f) * .34, pos.y + .62, pos.z - Math.cos(f) * .34); this.oar.rotation.set(-.12, f, .55, 'YXZ'); } if (this.rodOn) { this.oar.visible = this.h.visible && !p.dead; this.hand.getWorldPosition(this.oar.position); const el = .8 - this.rodT * .6; this.v.set(Math.sin(f) * Math.cos(el), Math.sin(el), Math.cos(f) * Math.cos(el)); this.q.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, this.v); this.oar.quaternion.copy(this.q); this.oar.position.addScaledVector(this.v, -.4); }
     this.coco.visible = this.thr > .55; if (this.coco.visible) this.hand.getWorldPosition(this.coco.position); const am = this.arc.material as THREE.MeshBasicMaterial; am.opacity = this.atk > 0 ? Math.sin(Math.min(1, (1 - this.atk) * 1.4) * Math.PI) * .75 : 0; this.arc.visible = am.opacity > .01; this.arc.position.set(pos.x, pos.y + .85, pos.z); this.arc.rotation.y = f - Math.PI / 2 - 1.25;
     this.blob.position.set(pos.x, groundY + .04, pos.z); this.blob.visible = !c.swimming && !p.aboard && groundY > -.6; this.blob.scale.setScalar(THREE.MathUtils.clamp(1 - (pos.y - groundY) * .08, .4, 1));
   }

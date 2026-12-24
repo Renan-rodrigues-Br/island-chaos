@@ -2,7 +2,7 @@ import * as THREE from 'three';
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 /** Visuais do boneco: cor do colete, do short, do cabelo e tom de pele. O 0 e o original. */
-export const LOOKS: { name: { pt: string; en: string; es: string }; vest: string; shorts: string; hair: string; skin: string }[] = [
+export const LOOKS: { name: { pt: string; en: string; es: string }; vest: string; shorts: string; hair: string; skin: string; girl?: boolean }[] = [
   { name: { pt: 'Clássico', en: 'Classic', es: 'Clásico' }, vest: '', shorts: '', hair: '', skin: '' },
   { name: { pt: 'Mar', en: 'Sea', es: 'Mar' }, vest: '#2f86e8', shorts: '#f5c518', hair: '#2a1a12', skin: '' },
   { name: { pt: 'Selva', en: 'Jungle', es: 'Selva' }, vest: '#3fb34f', shorts: '#8a5228', hair: '#e0ad4a', skin: '#ffdcc6' },
@@ -11,7 +11,18 @@ export const LOOKS: { name: { pt: string; en: string; es: string }; vest: string
   { name: { pt: 'Sol', en: 'Sun', es: 'Sol' }, vest: '#f5c518', shorts: '#2f5fd0', hair: '#24160f', skin: '#8a5a3c' },
   { name: { pt: 'Noite', en: 'Night', es: 'Noche' }, vest: '#2b3a5c', shorts: '#e8463c', hair: '#ece6da', skin: '#e0ad85' },
   { name: { pt: 'Lima', en: 'Lime', es: 'Lima' }, vest: '#9be04a', shorts: '#ef4f7a', hair: '#3a2414', skin: '#6e4630' },
+  { name: { pt: 'Flor', en: 'Flower', es: 'Flor' }, vest: '#ff6fa8', shorts: '#8a4fe0', hair: '#2a1a12', skin: '', girl: true },
+  { name: { pt: 'Praia', en: 'Beach', es: 'Playa' }, vest: '#2fbfd8', shorts: '#ffd23f', hair: '#e0ad4a', skin: '#ffdcc6', girl: true },
+  { name: { pt: 'Morango', en: 'Strawberry', es: 'Fresa' }, vest: '#e8432e', shorts: '#ffffff', hair: '#1d1410', skin: '#8a5a3c', girl: true },
+  { name: { pt: 'Lavanda', en: 'Lavender', es: 'Lavanda' }, vest: '#b48cf0', shorts: '#2fbfa8', hair: '#c0501f', skin: '#f2c7a5', girl: true },
+  { name: { pt: 'Coqueiro', en: 'Palm', es: 'Palmera' }, vest: '#3fb34f', shorts: '#ff9f43', hair: '#24160f', skin: '#c98a5e', girl: true },
+  { name: { pt: 'Estrela', en: 'Star', es: 'Estrella' }, vest: '#ffd23f', shorts: '#ef4f7a', hair: '#3a2414', skin: '#6e4630', girl: true },
+  { name: { pt: 'Oceano', en: 'Ocean', es: 'Océano' }, vest: '#2f5fd0', shorts: '#ff6fa8', hair: '#ece6da', skin: '#e0ad85', girl: true },
+  { name: { pt: 'Pôr do sol', en: 'Sunset', es: 'Atardecer' }, vest: '#ff7a1a', shorts: '#6b3fb3', hair: '#1d1410', skin: '#f2c7a5', girl: true },
 ];
+export const isGirl = (i: number) => !!LOOKS[i]?.girl;
+/** Visuais do mesmo genero (para as setas do menu). */
+export const sameKind = (i: number) => LOOKS.map((l, k) => [l, k] as const).filter(([l]) => !!l.girl === isGirl(i)).map(([, k]) => k);
 export const lookOk = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < LOOKS.length ? n : 0;
 const cache = new Map<number, THREE.Texture>();
 /** Pinta de novo as areas do mapa original: colete laranja, short verde-agua, cabelo castanho e pele. */
@@ -34,6 +45,6 @@ export function lookMap(base: THREE.Texture, i: number): THREE.Texture {
 /** Visual que cada um usa na sala: o escolhido, ou o proximo livre se alguem que chegou antes ja usa. */
 export function resolveLooks(seats: { id: string; look?: number; n: number; on: boolean }[]) {
   const out = new Map<string, number>(), used = new Set<number>();
-  for (const s of [...seats].filter(q => q.on).sort((a, b) => a.n - b.n)) { let l = lookOk(s.look); for (let k = 0; k < LOOKS.length && used.has(l); k++) l = (l + 1) % LOOKS.length; used.add(l); out.set(s.id, l); }
+  for (const s of [...seats].filter(q => q.on).sort((a, b) => a.n - b.n)) { let l = lookOk(s.look); { const g = sameKind(l); for (let k = 0; k < g.length && used.has(l); k++) l = g[(g.indexOf(l) + 1) % g.length]; } used.add(l); out.set(s.id, l); }
   return out;
 }

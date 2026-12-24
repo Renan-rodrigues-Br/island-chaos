@@ -118,3 +118,7 @@ Ilha Própria (modo novo no menu e na sala): mundo que fica salvo no aparelho do
 - Sem o contorno amarelo quando algo cobre o boneco.
 - Árvores novas: palmeira alta, árvore larga e bananeira. O cais ficou livre de árvores.
 - No modo construção a peça gira sozinha para o lado que o boneco olha; ↻ acrescenta 90°.
+
+## Menino e menina
+
+Na primeira vez o jogo pergunta "Quem vai jogar?": 👦 Menino ou 👧 Menina, com 8 visuais para cada um. No menu, os botões 👦/👧 trocam e ◀ ▶ passam os visuais do mesmo tipo. A menina usa o mesmo esqueleto e as mesmas animações, com dois coques e um laço que seguem a cabeça (`hairPuffs`, `hairBow`) e paletas próprias (visuais 8 a 15 em `Looks.ts`). No cooperativo quem repete visual recebe o próximo livre do mesmo tipo.
