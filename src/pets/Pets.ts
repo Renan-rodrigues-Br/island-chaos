@@ -19,7 +19,7 @@ const ST: St[] = ['off', 'wild', 'flee', 'follow', 'fight', 'ride'];
 const PARTS: Record<PetKind, string[]> = { jaguar: ['jagLegFL', 'jagLegFR', 'jagLegBL', 'jagLegBR', 'jagTail'], parrot: ['parWingL', 'parWingR'], turtle: ['turFinL', 'turFinR'] };
 /** Onde o dono esta e para onde olha (o anfitriao sabe de todos). */
 export interface Owner { id: string; pos: THREE.Vector3; face: number; swimming: boolean; alive: boolean }
-export class Pet {
+export class Pet { private orb = Math.random() * 6.28; private last = new THREE.Vector3(); private st0 = false;
   pos = new THREE.Vector3(0, -50, 0); yaw = 0; st: St = 'off'; owner = ''; rider = ''; hearts = 0; hp = 1; cub = false; wild: boolean; g: THREE.Object3D; private p: THREE.Object3D[] = []; private ms: THREE.Mesh[] = []; private ph = Math.random() * 6; private t = 0; private hit = 0; private flash = 0; private speed = 0; private n = new THREE.Vector3(); private ny = 0; private foe: Target | null = null; private v = new THREE.Vector3();
   constructor(scene: THREE.Scene, private as: Assets, readonly kind: PetKind, readonly home: THREE.Vector3 | null, private api: Api) { this.wild = !!home; this.g = as.get(kind).clone(true); const P: Record<string, THREE.Object3D> = {}; this.g.traverse(c => { P[c.name] = c; if ((c as THREE.Mesh).isMesh) { c.castShadow = true; if (kind === 'parrot') c.renderOrder = 4; this.ms.push(c as THREE.Mesh); } }); this.p = PARTS[kind].map(k => P[k]); this.g.rotation.order = 'YXZ'; scene.add(this.g); this.reset(); }
   get active() { return this.st !== 'off'; }
@@ -50,15 +50,16 @@ export class Pet {
       this.walk(this.n.x, this.n.z, 1.6, dt); return;
     }
     const o = owner.pos, f = owner.face;
-    if (this.kind === 'parrot') { const sx = Math.cos(f) * .85 - Math.sin(f) * .35, sz = -Math.sin(f) * .85 - Math.cos(f) * .35; this.pos.lerp(this.v.set(o.x + sx, o.y + 2.05, o.z + sz), Math.min(1, dt * 6)); this.yaw = f; this.speed = 0; this.st = 'follow'; return; }
+    if (this.kind === 'parrot') { // voa em roda, longe da cabeca; quando o dono corre, vai atras e por cima
+      const mv = Math.hypot(o.x - this.last.x, o.z - this.last.z) / Math.max(dt, .001); this.last.copy(o); this.orb += dt * .55; let tx: number, tz: number, ty: number; if (mv > 2.5) { tx = o.x - Math.sin(f) * 2.6 + Math.cos(f) * 1.6; tz = o.z - Math.cos(f) * 2.6 - Math.sin(f) * 1.6; ty = o.y + 3; } else { tx = o.x + Math.cos(this.orb) * 3.2; tz = o.z + Math.sin(this.orb) * 3.2; ty = o.y + 3.3 + Math.sin(this.orb * 1.7) * .35; } const px = this.pos.x, pz = this.pos.z; this.pos.lerp(this.v.set(tx, ty, tz), Math.min(1, dt * 2.4)); const vx = this.pos.x - px, vz = this.pos.z - pz; if (Math.hypot(vx, vz) > dt * .3) this.yaw = turn(this.yaw, Math.atan2(vx, vz), dt * 5); this.speed = 0; this.st = 'follow'; return; }
     if (this.kind === 'turtle') { this.st = 'follow'; const s = owner.swimming ? this.v.set(o.x - Math.sin(f) * 1.8, 0, o.z - Math.cos(f) * 1.8) : this.shore(o); if (Math.hypot(s.x - this.pos.x, s.z - this.pos.z) > 25 && Pet.deep(s.x, s.z)) this.pos.set(s.x, 0, s.z); if (this.walk(s.x, s.z, owner.swimming ? 8 : 5, dt) < .6) this.speed = 0; return; }
     if (Math.hypot(o.x - this.pos.x, o.z - this.pos.z) > 22) this.pos.set(o.x - Math.sin(f) * 2, o.y, o.z - Math.cos(f) * 2);
     if (this.kind === 'jaguar' && !this.cub) { // procura briga perto do dono
       if (!this.foe || !this.foe.alive || Math.hypot(this.foe.pos.x - o.x, this.foe.pos.z - o.z) > 9) { this.foe = null; let bd = 7; for (const q of foes) { if (!q.alive || q.pos.y > o.y + 2.5) continue; const d = Math.hypot(q.pos.x - this.pos.x, q.pos.z - this.pos.z); if (d < bd && Math.hypot(q.pos.x - o.x, q.pos.z - o.z) < 8) { bd = d; this.foe = q; } } }
       if (this.foe) { this.st = 'fight'; const d = this.walk(this.foe.pos.x, this.foe.pos.z, 8, dt); if (d < 1.5 + this.foe.r && this.hit <= 0) { this.hit = .9; this.foe.hurt(1, this.pos.x, this.pos.z); A.at(this.pos).snap(); if (A.rnd() < .25) this.hurt(1); } return; }
     }
-    this.st = 'follow'; const back = 2.2, side = 1, tx = o.x - Math.sin(f) * back + Math.cos(f) * side, tz = o.z - Math.cos(f) * back - Math.sin(f) * side, d = Math.hypot(tx - this.pos.x, tz - this.pos.z);
-    if (d > .6) this.walk(tx, tz, Math.min(9.5, 3 + d * 1.6), dt); else { this.speed = 0; this.pos.y = this.ground(this.pos.x, this.pos.z); }
+    this.st = 'follow'; const back = 3.6, side = -1.9, tx = o.x - Math.sin(f) * back + Math.cos(f) * side, tz = o.z - Math.cos(f) * back - Math.sin(f) * side, d = Math.hypot(tx - this.pos.x, tz - this.pos.z);
+    if (this.st0 ? d > .6 : d > 3 && Math.hypot(o.x - this.pos.x, o.z - this.pos.z) > 3.6) { this.st0 = true; this.walk(tx, tz, Math.min(9.5, 3 + d * 1.6), dt); if (d < .7) this.st0 = false; } else { this.st0 = false; this.speed = 0; this.pos.y = this.ground(this.pos.x, this.pos.z); }
   }
   /** Onca leva dano na briga; sem vida vira filhote (cresce no amanhecer). */
   hurt(d: number) { this.hp -= d; this.flash = .15; if (this.hp > 0) return; this.cub = true; this.hp = 3; this.foe = null; this.rider = ''; if (this.st === 'ride' || this.st === 'fight') this.st = 'follow'; this.api.fx.burst(this.pos.x, this.pos.y + .8, this.pos.z, 16, '#f2b33d', { sp: 2.4, up: 3, s: .18, g: 4, life: 1 }); this.onCub(this); }

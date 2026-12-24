@@ -7,7 +7,7 @@ def imp(n):
   b=set(bpy.data.objects); a=set(bpy.data.actions); bpy.ops.import_scene.gltf(filepath=f'{H}/{n}.glb'); return [o for o in bpy.data.objects if o not in b],[x for x in bpy.data.actions if x not in a]
 objs,_=imp('base'); arm=next(o for o in objs if o.type=='ARMATURE')
 keep=set(objs); acts={}
-for n in ('idle','walk','run','jump','swim','slash','cheer','dead'):
+for n in [x for x in ('idle','walk','run','jump','swim','slash','cheer','dead') if os.path.exists(f'{H}/{x}.glb')]:
   o,a=imp(n); act=max(a,key=lambda x:x.frame_range[1]); act.name=n; act.use_fake_user=True; acts[n]=act; print(n,[round(x) for x in act.frame_range])
   for x in o: bpy.data.objects.remove(x)
   for x in a:
