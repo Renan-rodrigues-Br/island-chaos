@@ -122,3 +122,5 @@ Ilha Própria (modo novo no menu e na sala): mundo que fica salvo no aparelho do
 ## Menino e menina
 
 Na primeira vez o jogo pergunta "Quem vai jogar?": 👦 Menino ou 👧 Menina, com 8 visuais para cada um. No menu, os botões 👦/👧 trocam e ◀ ▶ passam os visuais do mesmo tipo. A menina usa o mesmo esqueleto e as mesmas animações, com dois coques e um laço que seguem a cabeça (`hairPuffs`, `hairBow`) e paletas próprias (visuais 8 a 15 em `Looks.ts`). No cooperativo quem repete visual recebe o próximo livre do mesmo tipo.
+
+Aventureiro (16, padrão) e Aventureira (17) são modelos próprios em estilo desenho, feitos na Meshy (geometria meshy-t2.5 em pose T, textura meshy-n1 a partir da imagem de referência, esqueleto Mixamo e 9 animações). `WHO=boy python3 blender/merge_any.py` junta os GLB baixados da Meshy (em `blender/boy` e `blender/girl`, fora do git por tamanho) em `src/assets/hero_boy.glb/.jpg`.

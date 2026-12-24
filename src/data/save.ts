@@ -23,7 +23,7 @@ export class LocalSaveStore implements SaveStore {
       shells: typeof v.shells === 'number' && Number.isFinite(v.shells) ? Math.max(0, Math.floor(v.shells)) : 0,
       picked: v.picked === true,
       guide: typeof v.guide === 'number' && Number.isInteger(v.guide) && v.guide >= 0 && v.guide < 99 ? v.guide : 0,
-      look: typeof v.look === 'number' && Number.isInteger(v.look) && v.look >= 0 && v.look < 16 ? v.look : 0,
+      look: typeof v.look === 'number' && Number.isInteger(v.look) && v.look >= 0 && v.look < 32 ? v.look : 0,
       view: v.view === 'near' || v.view === 'chase' || v.view === 'high' ? v.view : undefined,
     };
   } catch { return { ...EMPTY }; } }
