@@ -29,12 +29,13 @@ export class Boat {
   constructor(scene: THREE.Scene, private a: Assets, private ph: Physics, private homes: THREE.Vector3[], private obs: [number, number, number][]) {
     this.hull = a.mesh('boat'); this.cannon = a.mesh('cannon'); this.cannon.position.set(0, .42, .98); this.cannon.scale.setScalar(.85);
     const mask = new THREE.Mesh(a.geo('boatMask'), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })); mask.renderOrder = 20; // tampa invisivel: a agua nunca aparece dentro do barco
-    this.g.add(this.hull, this.cannon, mask); this.g.scale.setScalar(B.scale); this.g.rotation.order = 'YXZ'; scene.add(this.g); this.col = ph.kinematicBox(.95, .45, 2.1); this.restart();
+    this.motorM = a.mesh('motor'); this.motorM.position.set(0, .3, -1.95); this.motorM.visible = false; this.g.add(this.hull, this.cannon, mask, this.motorM); this.g.scale.setScalar(B.scale); this.g.rotation.order = 'YXZ'; scene.add(this.g); this.col = ph.kinematicBox(.95, .45, 2.1); this.restart();
   }
+  setMotor(on: boolean) { this.motor = on; if (this.motorM) this.motorM.visible = on; }
   /** Porto mais perto de quem precisa dele. */
-  near: () => THREE.Vector3 = () => this.homes[0]; armor = 0; private away = 0; get max() { return B.hp + this.armor; }
+  near: () => THREE.Vector3 = () => this.homes[0]; armor = 0; /** motor: anda sem remar e mais rapido */ motor = false; private motorM!: THREE.Object3D; private away = 0; get max() { return B.hp + this.armor; }
   /** De volta a um porto: recomeco, naufragio ou encalhe. */
-  restart() { this.armor = 0; this.reset(this.homes[0]); }
+  restart() { this.setMotor(false); this.armor = 0; this.reset(this.homes[0]); }
   reset(to?: THREE.Vector3) { const n = this.near(); this.pos.copy(to ?? this.homes.reduce((a, b) => b.distanceTo(n) < a.distanceTo(n) ? b : a)); this.h = Math.PI; this.away = 0; this.rev++; this.speed = this.vx = this.vz = this.inv = this.dead = this.stuck = 0; this.hp = this.max; this.alive = this.g.visible = true; this.mounted = false; this.hold(); this.place(); }
   /** Alvo da rede = onde estou: ao trocar de piloto o barco nao salta. */
   private hold() { this.net4 = [this.pos.x, this.pos.z, this.h, this.speed]; }
@@ -44,7 +45,7 @@ export class Boat {
   step(dt: number, ix: number, iz: number, drive = true, rule = true) {
     this.t += dt; this.inv -= dt; this.flash -= dt; if (!this.alive) { if (rule && (this.dead -= dt) <= 0) this.reset(); return; }
     if (rule) { this.away = !this.mounted && this.pos.distanceTo(this.near()) > 70 ? this.away + dt : 0; if (this.away > 12) this.reset(); } if (!drive) { this.ghost(dt); this.place(); return; }
-    const m = this.captain ? Math.min(1, Math.hypot(ix, iz)) : 0; let turn = 0; if (m > .1) { let f = Math.atan2(ix, iz) - this.h; f = Math.atan2(Math.sin(f), Math.cos(f)); turn = THREE.MathUtils.clamp(f * 3, -B.turn, B.turn); this.h += turn * dt; const want = B.speed * m * Math.max(.15, Math.cos(f)); this.speed += THREE.MathUtils.clamp(want - this.speed, -B.accel * dt, B.accel * dt); } else this.speed *= Math.exp(-1.3 * dt);
+    const m = this.captain ? Math.min(1, Math.hypot(ix, iz)) : 0; let turn = 0; if (m > .1) { let f = Math.atan2(ix, iz) - this.h; f = Math.atan2(Math.sin(f), Math.cos(f)); turn = THREE.MathUtils.clamp(f * 3, -B.turn, B.turn); this.h += turn * dt; const want = B.speed * (this.motor ? 1.55 : 1) * m * Math.max(.15, Math.cos(f)); this.speed += THREE.MathUtils.clamp(want - this.speed, -B.accel * dt, B.accel * dt); } else this.speed *= Math.exp(-1.3 * dt);
     const s = Math.sin(this.h), c = Math.cos(this.h); this.pos.x += (s * this.speed + this.vx) * dt; this.pos.z += (c * this.speed + this.vz) * dt; this.vx *= Math.exp(-3 * dt); this.vz *= Math.exp(-3 * dt); let hit = false;
     for (const [f, w] of [[2.3, 0], [1.1, .9], [1.1, -.9], [-1.1, .9], [-1.1, -.9], [-2.2, 0]]) { const x = this.pos.x + s * f + c * w, z = this.pos.z + c * f - s * w, over = heightAt(x, z) - levelAt(x, z) + .42; if (over > 0) { const e = .5, gx = heightAt(x - e, z) - heightAt(x + e, z), gz = heightAt(x, z - e) - heightAt(x, z + e), l = Math.hypot(gx, gz) || 1, k = Math.min(over * 1.4, .16); this.pos.x += gx / l * k; this.pos.z += gz / l * k; hit = true; }
       for (const o of this.obs) { const dx = x - o[0], dz = z - o[1], d = Math.hypot(dx, dz) || 1; if (d < o[2]) { this.pos.x += dx / d * (o[2] - d); this.pos.z += dz / d * (o[2] - d); hit = true; } } }

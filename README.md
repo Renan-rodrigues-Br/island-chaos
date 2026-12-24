@@ -107,3 +107,14 @@ Encaixe: o piso vai no centro da célula e na altura do piso vizinho ou do topo 
 Rede: os comandos `bp`, `br` e `bd` são conferidos pelo anfitrião, que refaz a mesma conta de encaixe (`src/building/Placement.ts`); a lista de peças vai no pacote de estado. Desenho com uma malha instanciada por modelo (`src/building/Pieces.ts`), limite de 600 peças.
 
 Ilha Própria (modo novo no menu e na sala): mundo que fica salvo no aparelho do dono da ilha (`island-chaos:isle1`: semente, peças, baú e hora), sem fim de jogo (quem cai volta no acampamento), desastres mais espaçados. Aventura e Sobrevivência também têm as peças, mas sem salvar.
+
+## Um modo só, guia, cama, remo e motor
+
+- O menu agora tem um botão **Jogar** (a Ilha Própria, que fica salva: tesouros, polvo, noites, pesca e construção juntos) e o **Cooperativo**. Aventura e Sobrevivência continuam no código para testes, mas fora do menu.
+- **Guia para crianças** (`src/progression/guide.ts`): 9 passos com desenho e frase curta (gravetos, remo, barco, fogueira, vara, peixe, construir, dormir, 4 baús). O passo feito vira ✅ e fica salvo.
+- **Cama** 🛏️: à noite, "😴 Dormir" pula para o amanhecer (no cooperativo, quando todos deitam). De dia ela só vira o ponto de volta quando a pessoa cai.
+- **Remo** 🛶 (3 gravetos, nível 1): sem ele o capitão não rema e o boneco briga no soco. **Motor** ⚙️ (nível 7, bancada 2: 3 ferros, 3 pedras, 2 gravetos): o barco anda sem remar e 55% mais rápido.
+- **Pesca mais fácil**: a mordida espera 2,2 s, segurar o botão na espera não puxa a isca, peixe pequeno não arrebenta a linha, peixe grande novo (Marlim gigante, alto-mar, molinete), e o peixe pego aparece grande em cima da cabeça.
+- Sem o contorno amarelo quando algo cobre o boneco.
+- Árvores novas: palmeira alta, árvore larga e bananeira. O cais ficou livre de árvores.
+- No modo construção a peça gira sozinha para o lado que o boneco olha; ↻ acrescenta 90°.

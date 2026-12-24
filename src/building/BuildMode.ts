@@ -29,7 +29,7 @@ export class BuildMode {
     addEventListener('keydown', e => { if (!this.on || (e.target as HTMLElement)?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); const m: Record<string, string> = { r: 'rot', e: 'up', q: 'down', x: 'del', escape: 'exit' }; if (e.ctrlKey && k === 'z') { e.preventDefault(); this.press('undo'); } else if (e.ctrlKey && k === 'y') { e.preventDefault(); this.press('redo'); } else if (m[k]) { e.preventDefault(); this.press(m[k]); } });
   }
   press(b: string) { if (b === 'rot') this.rot = (this.rot + 1) & 3; else if (b === 'up') this.lift = Math.min(3, this.lift + 1); else if (b === 'down') this.lift = Math.max(-1, this.lift - 1); else if (b === 'del') { this.del = !this.del; this.last = ''; } else if (b === 'undo') this.onUndo(); else if (b === 'redo') this.onRedo(); else if (b === 'exit') this.close(); }
-  open(facing: number) { this.on = true; this.rot = ((Math.round(facing / (Math.PI / 2)) % 4) + 4) % 4; this.lift = 0; this.del = false; this.last = ''; this.el.hidden = this.ctl.hidden = false; document.body.classList.add('building'); }
+  open(_facing: number) { this.on = true; this.rot = 0; this.lift = 0; this.del = false; this.last = ''; this.el.hidden = this.ctl.hidden = false; document.body.classList.add('building'); }
   close() { if (!this.on) return; this.on = false; this.del = false; this.el.hidden = this.ctl.hidden = this.tip.hidden = true; this.ghost.visible = this.mark.visible = false; document.body.classList.remove('building'); this.onClose(); }
   /** Confirma (botao de golpe ou clique): coloca a peca ou remove a mirada. */
   confirm() { if (!this.on) return; if (this.del) { if (this.target) this.onRemove(this.target.id); return; } if (this.spot?.ok) this.onPlace(this.sel, this.spot); }
@@ -39,7 +39,7 @@ export class BuildMode {
     this.panel(c);
     if (this.del) { this.ghost.visible = false; this.spot = null; const t = this.target = near(ax, pos.y, az); this.mark.visible = !!t; if (t) { const q = PIECES[t.k]; const [hx, hz] = t.r & 1 ? [q.half[1], q.half[0]] : q.half; this.mark.position.set(t.x, t.y + (q.snap === 'floor' ? -.1 : q.snap === 'roof' ? .15 : 1.2), t.z); this.mark.scale.set(hx * 2 + .1, q.snap === 'floor' || q.snap === 'roof' ? .35 : q.snap === 'stairs' ? 2.5 : 2.5, hz * 2 + .1); } this.say(t ? B.del + ': ' + B.names[PIECES[t.k].id] : B.nothing, !!t); return; }
     this.mark.visible = false; this.target = null;
-    const s = this.spot = snap(this.sel, ax, az, pos.y + this.lift * STORY, this.rot, list, blocked), miss = missing(d, c), lock = !unlocked(d, c); if (lock || miss.length) s.ok = false;
+    const fr = ((Math.round(facing / (Math.PI / 2)) % 4) + 4) % 4, s = this.spot = snap(this.sel, ax, az, pos.y + this.lift * STORY, (fr + this.rot) & 3, list, blocked), miss = missing(d, c), lock = !unlocked(d, c); if (lock || miss.length) s.ok = false;
     const g = this.ghost; if (g.geometry !== this.a.geo(d.model)) g.geometry = this.a.geo(d.model); g.visible = true; g.position.set(s.x, s.y, s.z); g.rotation.set(0, yawOf(s.r), 0); this.gm.color.set(s.ok ? '#5fe07a' : '#ff4a3a');
     this.say(lock ? `🔒 ${B.lvl(d.lvl)}${d.bench ? ' · ' + B.bench(d.bench) : ''}` : miss.length ? `${B.need}: ${miss.map(([k, n]) => `${n} ${S.item[k]}`).join(', ')}` : s.ok ? `${B.place}: ${B.names[d.id]}${c.stash ? ' · ' + B.fromChest : ''}` : B.why[s.why] || B.why.support, s.ok);
   }

@@ -123,3 +123,9 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;text-align:
 #btip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + var(--sb,0px));z-index:25;padding:8px 16px;border-radius:20px;font:800 15px Nunito,system-ui,sans-serif;color:#fff;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#btip.ok{background:#2e9e4fdd}#btip.bad{background:#d9443add}
 body.building #tT,body.building #tD,body.building #tU,body.building #tE,body.building #tG{display:none!important}
 body.building #tA::after{content:'✅';position:absolute;inset:0;display:grid;place-items:center;font-size:34px;background:#5fe07a;border-radius:inherit}
+
+#nightFx{position:fixed;inset:0;background:#06142a;opacity:0;pointer-events:none;z-index:40}#nightFx.go{animation:nfx 1.8s ease}@keyframes nfx{0%{opacity:0}35%{opacity:.95}65%{opacity:.95}100%{opacity:0}}
+
+.go.isle.big{font-size:26px;padding:16px 28px}
+
+#guide{position:fixed;left:calc(12px + var(--sl,0px));top:calc(118px + var(--st,0px));z-index:12;display:flex;align-items:center;gap:8px;max-width:min(62vw,330px);background:#fffbe9f2;color:#0d3b4f;border-radius:16px;padding:7px 12px 7px 8px;box-shadow:0 4px 0 #0d3b4f33;font:800 14px Nunito,system-ui,sans-serif;pointer-events:none}#guide b{font-size:30px;line-height:1}#guide i{display:block;font-style:normal;font-size:11px;color:#3fb34f}body.building #guide{display:none}

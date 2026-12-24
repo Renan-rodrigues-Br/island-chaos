@@ -6,9 +6,9 @@ export interface Bag { wood: number; flint: number; leaf: number; iron: number; 
 export const empty = (): Bag => ({ wood: 0, flint: 0, leaf: 0, iron: 0, obsidian: 0, fruit: 0, raw: 0, roast: 0 });
 /** Tudo que pertence a UM jogador. No multiplayer havera um destes por pessoa. */
 export class PlayerState {
-  hp: number = C.hearts; ammo: number = C.ammo; points = 0; kills = 0; inv = 0; spear = false; bag: Bag = empty(); /** nivel da ferramenta: -1 nenhuma, 0 madeira, 1 pedra, 2 ferro */ tools = { axe: -1, pick: -1, rod: -1 }; /** coleira pronta para domar a onca */ collar = false; /** nivel do jogador (salvo no aparelho dele) */ lv = 1;
+  hp: number = C.hearts; ammo: number = C.ammo; points = 0; kills = 0; inv = 0; spear = false; bag: Bag = empty(); /** nivel da ferramenta: -1 nenhuma, 0 madeira, 1 pedra, 2 ferro */ tools = { axe: -1, pick: -1, rod: -1, oar: -1 }; /** coleira pronta para domar a onca */ collar = false; /** nivel do jogador (salvo no aparelho dele) */ lv = 1;
   constructor(readonly id: PlayerId) {}
-  reset() { this.hp = C.hearts; this.ammo = C.ammo; this.points = this.kills = this.inv = 0; this.spear = false; this.bag = empty(); this.tools = { axe: -1, pick: -1, rod: -1 }; this.collar = false; }
+  reset() { this.hp = C.hearts; this.ammo = C.ammo; this.points = this.kills = this.inv = 0; this.spear = false; this.bag = empty(); this.tools = { axe: -1, pick: -1, rod: -1, oar: -1 }; this.collar = false; }
   add(k: keyof Bag, n = 1) { const m = CONFIG.survival.max[k]; if (this.bag[k] >= m) return false; this.bag[k] = Math.min(m, this.bag[k] + n); return true; }
   can(c: Cost) { return (Object.keys(c) as (keyof Bag)[]).every(k => this.bag[k] >= c[k]!); }
   pay(c: Cost) { if (!this.can(c)) return false; for (const k of Object.keys(c) as (keyof Bag)[]) this.bag[k] -= c[k]!; return true; }

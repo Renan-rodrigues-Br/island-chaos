@@ -29,7 +29,7 @@ export class Props {
   private add(n: string, x: number, z: number, s = 1, r = 0, y = heightAt(x, z)) { let l = this.list.get(n); if (!l) this.list.set(n, l = []); l.push({ x, y, z, r, s }); }
   private free(x: number, z: number, pad: number) {
     return !onRamp(x, z, pad + .8) && Math.hypot(x - CAMP.x, z - CAMP.z) > 6 + pad && Math.hypot(x - SPAWN.x, z - SPAWN.z) > 3 + pad && CHESTS.every(c => Math.hypot(x - c.x, z - c.z) > 2 + pad)
-      && PLATFORMS.every(p => Math.hypot(x - p[0], z - p[2]) > 2.2 + pad) && !(Math.abs(z - BRIDGE.z) < 2.4 + pad && x > 0 && x < 20) && !(Math.abs(x - 12) < 2.4 && z > 28);
+      && PLATFORMS.every(p => Math.hypot(x - p[0], z - p[2]) > 2.2 + pad) && !(Math.abs(z - BRIDGE.z) < 2.4 + pad && x > 0 && x < 20) && !(Math.abs(x - 12) < 6.5 && z > 25);
   }
   private scatter() {
     const R = rng(2026), solid: [number, number, number][] = [], ok = (x: number, z: number, d: number) => solid.every(s => Math.hypot(x - s[0], z - s[1]) > d + s[2]);
@@ -40,7 +40,7 @@ export class Props {
       }
     };
     const trunk = (x: number, y: number, z: number, s: number) => { this.solids.push([x, z, .5]); this.ph.cylinder(x, y + 1.5, z, 1.6, .3 * s); }, rock = (x: number, y: number, z: number, s: number) => { this.solids.push([x, z, .85 * s]); this.ph.cylinder(x, y + .35 * s, z, .55 * s, .82 * s); };
-    put(['palmA', 'palmB'], 46, .7, 3.2, .6, .85, 1.25, 2.0, trunk); put(['palmA', 'palmB'], 7, 7.5, 9, .8, .75, .95, 2.4, trunk);
+    put(['palmA', 'palmB', 'palmC'], 46, .7, 3.2, .6, .85, 1.25, 2.0, trunk); put(['treeBroad'], 12, 2.4, 9, .9, .8, 1.15, 2.6, trunk); put(['banana'], 18, 1.9, 8, .3, .8, 1.2, 1.1); put(['palmA', 'palmC'], 7, 7.5, 9, .8, .75, .95, 2.4, trunk);
     put(['rockA', 'rockB'], 26, .5, 9, .6, .6, 1.25, 1.2, rock); put(['bush'], 60, 1.9, 9, .2, .7, 1.3, 0); put(['fern'], 80, 1.9, 13, .1, .7, 1.3, 0);
     put(['grass'], 420, 1.75, 13, -.6, .8, 1.6, 0); put(['flowerA', 'flowerB'], 120, 1.9, 13, -.4, .8, 1.3, 0);
     { const R2 = rng(88), far = (n: string[], c: number, lo: number, hi: number, a: number, b: number, pad: number, hit?: (x: number, y: number, z: number, s: number) => void) => { for (let i = 0, t = 0; i < c && t < 4000; t++) { const x = ISLE2.x + (R2() * 2 - 1) * 30, z = ISLE2.z + (R2() * 2 - 1) * 30, y = heightAt(x, z); if (y < lo || y > hi || slopeAt(x, z) > .45 || onRamp(x, z, 1) || (pad && !ok(x, z, pad))) continue; const s = a + R2() * (b - a); this.add(n[Math.floor(R2() * n.length)], x, z, s, R2() * 6.283, y - .04); if (pad) solid.push([x, z, pad]); hit?.(x, y, z, s); i++; } };
@@ -73,7 +73,7 @@ export class Props {
     const d = new THREE.Object3D(), c = new THREE.Color(), R = rng(5);
     const groups: [string, P[]][] = []; for (const [n, l] of this.list) { const g = new Map<string, P[]>(); for (const p of l) { const k = Math.floor(p.x / 16) + ',' + Math.floor(p.z / 16); g.set(k, [...(g.get(k) ?? []), p]); } for (const v of g.values()) groups.push([n, v]); }
     for (const [n, l] of groups) {
-      const plant = /palm|bush|fern|grass|flower/.test(n), small = /grass|flower/.test(n), m = new THREE.InstancedMesh(this.a.geo(n), plant ? this.leafMat : this.a.material, l.length);
+      const plant = /palm|bush|fern|grass|flower|tree|banana/.test(n), small = /grass|flower/.test(n), m = new THREE.InstancedMesh(this.a.geo(n), plant ? this.leafMat : this.a.material, l.length);
       l.forEach((p, i) => { d.position.set(p.x, p.y, p.z); d.rotation.set(0, p.r, 0); d.scale.setScalar(p.s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); if (plant) m.setColorAt(i, c.setHSL(.2 + R() * .12, .25, .86 + R() * .14)); });
       m.castShadow = !small; m.receiveShadow = true; m.computeBoundingSphere(); m.matrixAutoUpdate = false; this.scene.add(m);
     }

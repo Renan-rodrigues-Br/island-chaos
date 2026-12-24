@@ -6,7 +6,7 @@ const T = {
     why: { water: 'Na água não dá', slope: 'Chão muito torto', taken: 'Já tem peça aqui', support: 'Precisa de apoio embaixo', blocked: 'Muito perto de algo', limit: 'Limite de peças', far: 'Longe demais', '': '' } as Record<string, string>,
     rot: 'Girar', up: 'Subir', down: 'Descer', place: 'Colocar', del: 'Remover', undo: 'Desfazer', redo: 'Refazer', exit: 'Sair', lvl: (n: number) => `Nível ${n}`, bench: (n: number) => `Bancada ${n}`,
     need: 'Falta material', placed: 'Peça colocada', removed: 'Peça removida', refund: (n: number) => `Devolvido: ${n}`, open: 'Abrir porta', close: 'Fechar porta', delMode: 'Toque 🗑️ de novo na peça para remover', nothing: 'Nenhuma peça aqui',
-    isle: 'Ilha Própria', isleSub: 'Construa à vontade, fica salvo', isleHud: '🏝️ Ilha', isleGoal: 'Sua ilha fica salva: construa à vontade!', saved: 'Ilha salva', fromChest: 'usa o baú perto',
+    isle: 'Ilha Própria', play: 'Jogar', playSub: 'Explore, construa e sobreviva. Fica salvo!', isleSub: 'Construa à vontade, fica salvo', isleHud: '🏝️ Ilha', isleGoal: 'Siga o guia 👈 e ache os 4 baús! Tudo fica salvo', saved: 'Ilha salva', fromChest: 'usa o baú perto',
   },
   en: {
     title: 'Build', cats: { struct: 'Structures', defense: 'Defense', deco: 'Decor' },
@@ -14,7 +14,7 @@ const T = {
     why: { water: 'Not on water', slope: 'Ground too steep', taken: 'Something is already here', support: 'Needs support below', blocked: 'Too close to something', limit: 'Piece limit reached', far: 'Too far', '': '' } as Record<string, string>,
     rot: 'Rotate', up: 'Up', down: 'Down', place: 'Place', del: 'Remove', undo: 'Undo', redo: 'Redo', exit: 'Exit', lvl: (n: number) => `Level ${n}`, bench: (n: number) => `Bench ${n}`,
     need: 'Missing materials', placed: 'Piece placed', removed: 'Piece removed', refund: (n: number) => `Refunded: ${n}`, open: 'Open door', close: 'Close door', delMode: 'Tap 🗑️ again on a piece to remove it', nothing: 'No piece here',
-    isle: 'My Island', isleSub: 'Build freely, it stays saved', isleHud: '🏝️ Island', isleGoal: 'Your island is saved: build freely!', saved: 'Island saved', fromChest: 'uses the nearby chest',
+    isle: 'My Island', play: 'Play', playSub: 'Explore, build and survive. It stays saved!', isleSub: 'Build freely, it stays saved', isleHud: '🏝️ Island', isleGoal: 'Follow the guide 👈 and find the 4 chests! Everything is saved', saved: 'Island saved', fromChest: 'uses the nearby chest',
   },
   es: {
     title: 'Construir', cats: { struct: 'Estructuras', defense: 'Defensa', deco: 'Decoración' },
@@ -22,7 +22,7 @@ const T = {
     why: { water: 'En el agua no', slope: 'Suelo muy inclinado', taken: 'Ya hay una pieza aquí', support: 'Necesita apoyo abajo', blocked: 'Muy cerca de algo', limit: 'Límite de piezas', far: 'Muy lejos', '': '' } as Record<string, string>,
     rot: 'Girar', up: 'Subir', down: 'Bajar', place: 'Colocar', del: 'Quitar', undo: 'Deshacer', redo: 'Rehacer', exit: 'Salir', lvl: (n: number) => `Nivel ${n}`, bench: (n: number) => `Mesa ${n}`,
     need: 'Falta material', placed: 'Pieza colocada', removed: 'Pieza quitada', refund: (n: number) => `Devuelto: ${n}`, open: 'Abrir puerta', close: 'Cerrar puerta', delMode: 'Toca 🗑️ otra vez en la pieza para quitarla', nothing: 'No hay pieza aquí',
-    isle: 'Mi Isla', isleSub: 'Construye libre, queda guardado', isleHud: '🏝️ Isla', isleGoal: '¡Tu isla queda guardada: construye libre!', saved: 'Isla guardada', fromChest: 'usa el cofre cercano',
+    isle: 'Mi Isla', play: 'Jugar', playSub: 'Explora, construye y sobrevive. ¡Queda guardado!', isleSub: 'Construye libre, queda guardado', isleHud: '🏝️ Isla', isleGoal: '¡Sigue la guía 👈 y encuentra los 4 cofres! Todo queda guardado', saved: 'Isla guardada', fromChest: 'usa el cofre cercano',
   },
 };
 export const B = T[lang];

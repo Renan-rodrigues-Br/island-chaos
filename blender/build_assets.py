@@ -105,7 +105,23 @@ def palm(name,H,lean,leaves):
     o=raw(vs,fs,['1F8A3B','2BA046','3DB54A'][j%3],col2='8EDB55'); P.append(o)
   for j in range(4): P.append(sph(top+Vector((math.cos(j*1.6)*.2,math.sin(j*1.6)*.2,-.12)),.15,'6B3F20',s=9,col2='8F5B30'))
   return join(name,P)
-palm('palmA',4.6,1.1,11); palm('palmB',3.5,-.6,11)
+palm('palmA',4.6,1.1,11); palm('palmB',3.5,-.6,11); palm('palmC',5.8,1.7,13)
+# arvore larga tropical
+random.seed(7); P=[cyl((0,0,1.1),.32,.22,2.2,'6B4428',v=9,col2='8A5A34')]
+for a2 in(0,2.1,4.2): P.append(cyl((math.cos(a2)*.35,math.sin(a2)*.35,1.9),.12,.06,1.3,'6B4428',rot=(math.sin(a2)*.7,-math.cos(a2)*.7,0),v=6))
+for i in range(9):
+  a2=i*2.39; r=.2+.9*math.sqrt(i/9); P.append(sph((math.cos(a2)*r,math.sin(a2)*r,2.6+random.uniform(-.2,.5)),(1.0,1.0,.75),['1E7A35','2A8F3E','3BA04A'][i%3],s=10,col2='7ACC52'))
+join('treeBroad',P)
+# bananeira
+P=[cyl((0,0,.8),.13,.1,1.6,'8BA84A',v=8,col2='B8CF6A')]
+for j in range(7):
+  a2=j/7*math.tau; d=Vector((math.cos(a2),math.sin(a2),0)); n=Vector((-d.y,d.x,0)); vs=[];fs=[]
+  for st in range(7):
+    t=st/6; q=Vector((0,0,1.55))+d*(1.5*t)+Vector((0,0,.55*t-.9*t*t)); w=.32*math.sin(math.pi*min(1,t*.9+.08)); vs+=[q-n*w,q+Vector((0,0,.04)),q+n*w]
+  for st in range(6): bb=st*3; fs+=[(bb,bb+3,bb+4,bb+1),(bb+1,bb+4,bb+5,bb+2)]
+  P.append(raw(vs,fs,['3FA34A','56B84E'][j%2],col2='9BDB6A'))
+for k in range(5): P.append(sph((.12+.05*math.cos(k*1.3),.05*math.sin(k*1.3),1.25-k*.08),(.05,.05,.16),'F2D23A',rot=(0,.5,k),s=7))
+join('banana',P)
 
 # ---------- VEGETACAO / PEDRAS ----------
 def rock(name,s,c1,c2,seed):
@@ -241,6 +257,8 @@ join('rod0',P)
 P=[cyl((0,0,1.0),.028,.01,2.5,'2B3A55',v=8,col2='4A6A9A'), cyl((0,0,-.05),.042,.04,.5,'1B1B1B',v=10), cyl((0,-.09,.18),.1,.1,.07,'C9CED6',rot=(0,math.pi/2,0),v=16,col2='FFFFFF'), cyl((.06,-.09,.18),.02,.02,.08,'E8432E',rot=(0,math.pi/2,0),v=8), box((0,-.05,.18),(.03,.08,.03),'C9CED6')]
 for k in range(4): P.append(tor((0,.035,.6+k*.5),.03-.004*k,.006,'DDDDDD',rot=(math.pi/2,0,0),M=8,m=4))
 join('rod1',P)
+join('motor',[box((0,0,.32),(.34,.42,.36),'E8432E',bev=.05,seg=2,col2='FF7A4A'), box((0,0,.55),(.3,.36,.1),'2B2B2B',bev=.03,seg=1), cyl((0,.05,-.05),.05,.05,.6,'3A3A3A',v=8), sph((0,.05,-.38),(.06,.06,.06),'3A3A3A',s=8)]+[box((0,.05+(.1 if k else -.1),-.38),(.03,.2,.05),'C9CED6',rot=(0,.5*(1 if k else -1),0),bev=.01,seg=1) for k in(0,1)])
+join('oarIcon',[box((0,0,0),(.1,.1,.1),'A86E3C')])
 join('bobber',[sph((0,0,.04),(.11,.11,.09),'E8432E',s=12), sph((0,0,-.05),(.1,.1,.08),'FFFFFF',s=12), cyl((0,0,.16),.012,.012,.12,'FFD23F',v=6)])
 # ---------- PECAS DE CONSTRUCAO (grade de 2 m; origem no centro da base; frente = -y) ----------
 BB,BB2,TH,TH2,WD,WD2,WD3='C9A25A','E0BE72','D8B45A','A8823A','A86E3C','7A4A26','C08A52'
