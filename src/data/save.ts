@@ -1,5 +1,5 @@
 /** Persistencia atras de uma interface: depois trocamos por cloud save sem mexer no jogo. */
-export interface SaveData { bestTime: number | null; bestScore: number; muted: boolean; quality: 'high' | 'low' | null; bestSurvival?: number; name?: string; says?: boolean; xp?: number; shells?: number; mis?: { d: string; p: number[] }; pets?: Partial<Record<'jaguar' | 'parrot' | 'turtle', { cub?: boolean }>>; view?: 'near' | 'chase' | 'high'; look?: number; guide?: number; picked?: boolean }
+export interface SaveData { intro?: number; bestTime: number | null; bestScore: number; muted: boolean; quality: 'high' | 'low' | null; bestSurvival?: number; name?: string; says?: boolean; xp?: number; shells?: number; mis?: { d: string; p: number[] }; pets?: Partial<Record<'jaguar' | 'parrot' | 'turtle', { cub?: boolean }>>; view?: 'near' | 'chase' | 'high'; look?: number; guide?: number; picked?: boolean }
 export interface SaveStore { load(): SaveData; save(d: SaveData): void }
 const KEY = 'island-chaos:v2';
 const EMPTY: SaveData = { bestTime: null, bestScore: 0, muted: false, quality: null };
@@ -22,6 +22,7 @@ export class LocalSaveStore implements SaveStore {
       pets: v.pets && typeof v.pets === 'object' ? Object.fromEntries((['jaguar', 'parrot', 'turtle'] as const).filter(k => v.pets![k] && typeof v.pets![k] === 'object').map(k => [k, { cub: !!v.pets![k]!.cub }])) : undefined,
       shells: typeof v.shells === 'number' && Number.isFinite(v.shells) ? Math.max(0, Math.floor(v.shells)) : 0,
       picked: v.picked === true,
+      intro: v.intro === 1 ? 1 : 0,
       guide: typeof v.guide === 'number' && Number.isInteger(v.guide) && v.guide >= 0 && v.guide < 99 ? v.guide : 0,
       look: typeof v.look === 'number' && Number.isInteger(v.look) && v.look >= 0 && v.look < 32 ? v.look : 0,
       view: v.view === 'near' || v.view === 'chase' || v.view === 'high' ? v.view : undefined,

@@ -146,3 +146,26 @@ body.picking #menu .low{visibility:hidden}
 .dots button.on{transform:scale(1.18);box-shadow:0 0 0 4px #0d3b4f,0 3px 0 #0d3b4f55}
 #menu #look .pc img{max-height:24vh}
 @media (max-height:620px){#menu #look .pc img{max-height:18vh}.who .pc b{font-size:16px}}
+
+#guide{top:calc(112px + var(--st,0px));max-width:min(78vw,380px);padding:8px 8px 8px 10px;border:3px solid #ffd23f;pointer-events:auto;font-size:16px;gap:10px}
+#guide b{font-size:40px}#guide span{flex:1;line-height:1.2}#guide i{color:#e07a10;font-size:12px;font-style:normal;font-weight:900;text-transform:uppercase;letter-spacing:.3px}
+#guide u{display:flex;gap:4px;margin-top:5px;text-decoration:none}#guide s{width:11px;height:11px;border-radius:50%;background:#0d3b4f22;text-decoration:none}#guide s.y{background:#3fb34f}#guide s.c{background:#ffd23f;box-shadow:0 0 0 2px #e07a10}
+#guide .say{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#2f86e8;color:#fff;font-size:20px;box-shadow:0 3px 0 #0d3b4f55;cursor:pointer}
+#guide.pop{animation:gpop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes gpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+#hand{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,0);font-size:44px;filter:drop-shadow(0 3px 0 #0d3b4f88)}#hand b{display:block;animation:hb .7s ease-in-out infinite alternate}#hand.dn{transform:translate(-50%,-100%)}#hand.dn b{transform:rotate(180deg);animation-name:hbd}
+@keyframes hb{from{transform:translateY(10px)}to{transform:translateY(0)}}@keyframes hbd{from{transform:rotate(180deg) translateY(10px)}to{transform:rotate(180deg) translateY(0)}}
+.yay{position:fixed;left:50%;top:38%;z-index:80;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);animation:yay 2.3s ease forwards;font-family:Nunito,system-ui,sans-serif}
+.yay b{font-size:84px;filter:drop-shadow(0 5px 0 #0d3b4f55)}.yay span{font:900 34px 'Fredoka',Nunito,system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #0d3b4f;text-shadow:0 4px 0 #0d3b4f;white-space:nowrap}
+.yay i{position:absolute;left:50%;top:40%;width:12px;height:16px;background:var(--c);border-radius:3px;animation:conf 1.4s var(--d) cubic-bezier(.2,.7,.4,1) forwards;opacity:0}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(calc(var(--x)*46vw),calc(var(--y)*-40vh + 30vh)) rotate(var(--r))}}
+@keyframes yay{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.15);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#hello{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;background:#0d3b4f55;font-family:Nunito,system-ui,sans-serif}
+#hello>div{background:#fffbe9;border-radius:26px;padding:18px 22px;text-align:center;box-shadow:0 8px 0 #0d3b4f44;width:min(86vw,360px);animation:gpop .5s cubic-bezier(.3,1.6,.5,1)}
+#hello b{font-size:72px;display:block;animation:hb .8s ease-in-out infinite alternate}#hello p{font:900 24px Nunito,system-ui,sans-serif;color:#0d3b4f;margin:6px 0 14px}#hello .go{width:100%}
+
+#guide{cursor:pointer}
+#mlist{position:fixed;inset:0;z-index:74;display:flex;align-items:center;justify-content:center;background:#0d3b4f66;font-family:Nunito,system-ui,sans-serif}
+#mlist>div{background:#fffbe9;border-radius:24px;width:min(92vw,420px);max-height:84vh;display:flex;flex-direction:column;box-shadow:0 8px 0 #0d3b4f44;animation:gpop .4s cubic-bezier(.3,1.6,.5,1)}
+#mlist header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px}#mlist h2{margin:0;font-size:22px;color:#0d3b4f}#mlist header button{width:42px;height:42px;border-radius:50%;border:0;background:#0d3b4f;color:#fff;font-size:24px}
+#mlist ol{list-style:none;margin:0;padding:6px 12px 14px;overflow:auto}#mlist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;margin:5px 0;background:#fff;color:#0d3b4f;font-weight:800;font-size:15px}
+#mlist li big{font-size:28px}#mlist li b{font-size:20px}#mlist li.done{opacity:.6}#mlist li.done span{text-decoration:line-through}#mlist li.now{outline:3px solid #ffd23f;background:#fff4c7}#mlist li.next{opacity:.75}
