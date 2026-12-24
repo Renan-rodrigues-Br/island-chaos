@@ -39,7 +39,7 @@ export class PlayerView {
   }
   private mat!: THREE.MeshStandardMaterial; look = -1;
   /** Troca roupa, cabelo e pele. */
-  setLook(i: number) { if (i === this.look) return; this.look = i; const m = modelOf(i); if (m !== this.model) { this.model = m; this.mix.stopAllAction(); this.root.remove(this.h); this.bones = {}; this.rest = {}; this.act = {}; this.w = {}; this.body(this.as.heroes[m], i); } const H = this.as.heroes[m]; this.mat.map = lookMap(H.map, i, m); this.mat.needsUpdate = true; this.hairMat.color.set(LOOKS[i]?.hair || '#2a1a12'); }
+  setLook(i: number) { if (i === this.look) return; this.look = i; const m = modelOf(i); if (m !== this.model) { this.model = m; this.mix.stopAllAction(); this.root.remove(this.h); this.bones = {}; this.rest = {}; this.act = {}; this.w = {}; this.body(this.as.heroes[m], i); } const H = this.as.heroes[m]; this.mat.map = lookMap(H.map, i); this.mat.needsUpdate = true; this.hairMat.color.set(LOOKS[i]?.hair || '#2a1a12'); }
   /** Cabelo da menina: dois coques e um laco presos ao osso da cabeca. */
   private hair = Object.assign(new THREE.Group(), { visible: false }); private hairMat = new THREE.MeshStandardMaterial({ color: '#2a1a12', roughness: .9 }); private hairOn = false;
   private fixHair() { if (this.hairOn) return; this.hairOn = true; const a = this.as, puffs = new THREE.Mesh(a.geo('hairPuffs'), this.hairMat), bow = a.mesh('hairBow'); bow.position.set(.27, .3, -.02); bow.rotation.set(0, 0, -.5); this.hair.add(puffs, bow); for (const m of [puffs, bow]) { m.castShadow = true; m.renderOrder = 3; } this.scene.add(this.hair); }
