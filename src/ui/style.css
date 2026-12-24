@@ -169,3 +169,62 @@ body.picking #menu .low{visibility:hidden}
 #mlist header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px}#mlist h2{margin:0;font-size:22px;color:#0d3b4f}#mlist header button{width:42px;height:42px;border-radius:50%;border:0;background:#0d3b4f;color:#fff;font-size:24px}
 #mlist ol{list-style:none;margin:0;padding:6px 12px 14px;overflow:auto}#mlist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;margin:5px 0;background:#fff;color:#0d3b4f;font-weight:800;font-size:15px}
 #mlist li big{font-size:28px}#mlist li b{font-size:20px}#mlist li.done{opacity:.6}#mlist li.done span{text-decoration:line-through}#mlist li.now{outline:3px solid #ffd23f;background:#fff4c7}#mlist li.next{opacity:.75}
+
+/* ===== HUD 2: layout de jogo de celular (estilo Minecraft / jogos de acao) ===== */
+.isle #nT{display:none}
+.stats{gap:12px}.num{font-size:23px;-webkit-text-stroke:4px var(--ink)}.stats svg{width:26px;height:26px}
+.corner{gap:8px}#map{width:100px;height:100px}
+.corner .btns{display:flex;flex-direction:column;gap:8px}.corner .btns button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%}.corner .btns svg{width:24px;height:24px}
+#hotbar{position:absolute;left:50%;bottom:calc(10px + var(--sb));transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:20px;background:#0d3b4f66;pointer-events:auto;z-index:4}
+#hotbar button{width:64px;height:62px;min-height:0;padding:4px 0 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:22px;background:#fffaf0;box-shadow:0 4px 0 #0d3b4f55;border:3px solid transparent}
+#hotbar button svg{width:28px;height:28px}#hotbar small{font:900 11px Nunito,system-ui,sans-serif;color:var(--ink);line-height:1;white-space:nowrap}
+#hotbar button.on,.crafting #buildB{background:var(--sun);border-color:#fff}
+body.building #hotbar,body.crafting #guide,body.building #guide{display:none}
+/* guia: pilula compacta no alto, no meio */
+@media (orientation:landscape){#guide{left:calc(50% + 50px);transform:translateX(-50%);top:calc(8px + var(--st,0px));max-width:min(36vw,360px);padding:5px 6px 5px 8px;font-size:14px;gap:8px}#guide b{font-size:30px}#guide .say{width:34px;height:34px;font-size:16px}#guide u{margin-top:3px}#guide s{width:8px;height:8px}#guide.pop{animation:none}}
+@media (orientation:portrait){#guide{top:calc(160px + var(--st,0px));left:calc(10px + var(--sl,0px));max-width:calc(100vw - 80px)}#hotbar,.touch #hotbar{left:calc(8px + var(--sl));bottom:auto;top:calc(92px + var(--st));transform:none;padding:4px;gap:6px}#hotbar button{width:56px;height:56px}}
+/* botoes de acao em arco, como nos jogos de celular */
+.touch #tA{width:92px;height:92px;right:calc(18px + var(--sr));bottom:calc(22px + var(--sb))}
+.touch #tJ{width:70px;height:70px;right:calc(124px + var(--sr));bottom:calc(14px + var(--sb))}
+.touch #tD{width:58px;height:58px;right:calc(28px + var(--sr));bottom:calc(130px + var(--sb))}
+.touch #tT{width:58px;height:58px;right:calc(112px + var(--sr));bottom:calc(98px + var(--sb))}
+.touch #tU{width:78px;height:78px;right:calc(206px + var(--sr));bottom:calc(20px + var(--sb));box-shadow:0 5px 0 #9e2219;animation:usep 1s ease-in-out infinite}
+@keyframes usep{50%{transform:scale(1.08)}}
+.touch #tE{width:56px;height:56px;right:calc(196px + var(--sr));bottom:calc(112px + var(--sb))}.touch #tG{width:56px;height:56px;right:calc(262px + var(--sr));bottom:calc(112px + var(--sb))}
+@media (orientation:landscape){.touch #hotbar{left:calc(50% - 40px);bottom:calc(12px + var(--sb))}}
+.touch #craft,#craft{top:auto;bottom:calc(86px + var(--sb))}
+@media (orientation:portrait){.touch #craft{bottom:calc(196px + var(--sb))}}
+/* construcao estilo Minecraft: barra de pecas embaixo, botoes no lugar dos de acao */
+#bld{top:auto;bottom:calc(8px + var(--sb,0px));width:min(56vw,600px);padding:6px;border-radius:16px}
+@media (orientation:landscape){.touch #bld{left:calc(214px + var(--sl,0px));transform:none;width:calc(100vw - 548px - var(--sl,0px) - var(--sr,0px));min-width:260px}}
+#bld .bt{margin-bottom:5px}#bld .bt button{padding:4px;font-size:12px}#bld .pc{flex:0 0 78px;padding:4px 3px}#bld .pc b{font-size:22px}#bld .pc span{font-size:10px}
+@media (orientation:portrait){#bld,.touch #bld{left:50%;width:96vw;bottom:calc(180px + var(--sb,0px))}}
+#btip{bottom:auto;top:calc(10px + var(--st,0px))}
+#bctl{inset:0;right:auto;bottom:auto;width:100%;height:100%;display:block;pointer-events:none}
+#bctl button{position:fixed;pointer-events:auto;width:58px;height:58px;font-size:24px}
+#bctl [data-b=rot]{right:calc(124px + var(--sr,0px));bottom:calc(14px + var(--sb,0px));width:70px;height:70px;font-size:32px;background:var(--sun)}
+#bctl [data-b=up]{right:calc(28px + var(--sr,0px));bottom:calc(130px + var(--sb,0px))}
+#bctl [data-b=down]{right:calc(112px + var(--sr,0px));bottom:calc(98px + var(--sb,0px))}
+#bctl [data-b=del]{right:calc(206px + var(--sr,0px));bottom:calc(18px + var(--sb,0px))}
+#bctl [data-b=undo]{right:calc(206px + var(--sr,0px));bottom:calc(86px + var(--sb,0px));width:48px;height:48px;font-size:20px}
+#bctl [data-b=redo]{right:calc(262px + var(--sr,0px));bottom:calc(86px + var(--sb,0px));width:48px;height:48px;font-size:20px}
+#bctl [data-b=exit]{right:calc(28px + var(--sr,0px));bottom:calc(200px + var(--sb,0px));background:#ff4a3a;color:#fff}
+body:not(.touch) #bctl{inset:auto;right:calc(14px + var(--sr,0px));bottom:calc(14px + var(--sb,0px));width:auto;height:auto;display:flex;gap:8px;pointer-events:auto}
+body:not(.touch) #bctl button{position:static;width:48px;height:48px;font-size:20px}
+
+@media (orientation:portrait){
+.touch #tA{width:84px;height:84px;right:calc(16px + var(--sr));bottom:calc(24px + var(--sb))}
+.touch #tJ{width:66px;height:66px;right:calc(110px + var(--sr));bottom:calc(14px + var(--sb))}
+.touch #tT{width:54px;height:54px;right:calc(106px + var(--sr));bottom:calc(92px + var(--sb))}
+.touch #tD{width:54px;height:54px;right:calc(22px + var(--sr));bottom:calc(120px + var(--sb))}
+.touch #tU{width:70px;height:70px;right:calc(18px + var(--sr));bottom:calc(186px + var(--sb))}
+.touch #tE{width:52px;height:52px;right:calc(100px + var(--sr));bottom:calc(160px + var(--sb))}.touch #tG{width:52px;height:52px;right:calc(100px + var(--sr));bottom:calc(222px + var(--sb))}
+#bld,.touch #bld{top:calc(92px + var(--st,0px));bottom:auto}#btip{top:auto;bottom:calc(300px + var(--sb,0px))}
+#bctl [data-b=rot]{right:calc(110px + var(--sr,0px));bottom:calc(14px + var(--sb,0px));width:66px;height:66px}
+#bctl [data-b=up]{right:calc(22px + var(--sr,0px));bottom:calc(120px + var(--sb,0px))}
+#bctl [data-b=down]{right:calc(106px + var(--sr,0px));bottom:calc(92px + var(--sb,0px))}
+#bctl [data-b=del]{right:calc(110px + var(--sr,0px));bottom:calc(160px + var(--sb,0px))}
+#bctl [data-b=undo]{right:calc(22px + var(--sr,0px));bottom:calc(190px + var(--sb,0px))}
+#bctl [data-b=redo]{right:calc(78px + var(--sr,0px));bottom:calc(220px + var(--sb,0px))}
+#bctl [data-b=exit]{right:calc(22px + var(--sr,0px));bottom:calc(250px + var(--sb,0px))}
+}

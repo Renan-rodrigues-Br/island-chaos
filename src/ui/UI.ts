@@ -1,6 +1,6 @@
 import './style.css';
 import { B as BT } from '../building/text';
-import { S } from '../data/strings';
+import { S, lang } from '../data/strings';
 import type { Bag } from '../player/PlayerState';
 import { MESAS } from '../data/layout';
 import { CONFIG } from '../data/config';
@@ -63,6 +63,7 @@ export class UI {
     <div id="results" class="screen veil" hidden><div class="panel"><h2 id="rH"></h2><dl><dt>${S.time}</dt><dd id="rT"></dd><dt>${S.coins}</dt><dd id="rC"></dd><dt>${S.kills}</dt><dd id="rK"></dd><dt>${S.best}</dt><dd id="rB"></dd><dt>${S.shells}</dt><dd id="rSh"></dd><dt>${S.score}</dt><dd id="rS" class="big"></dd></dl><div id="best"></div><button class="go" id="bAgain">${S.again}</button><button id="bMenu2">${S.menu}</button></div></div>
     <div id="error" class="screen veil" hidden><div class="panel">${S.error}</div></div>`;
     const c = (id: string, k: keyof UI['on']) => this.$(id).addEventListener('click', () => this.on[k]());
+    { const hb = document.createElement('div'); hb.id = 'hotbar'; const lab: Record<string, string> = { bagB: S.bag, buildB: { pt: 'Criar', en: 'Craft', es: 'Crear' }[lang], pieceB: BT.title }; for (const id of ['bagB', 'buildB', 'pieceB']) { const b = this.$(id); b.insertAdjacentHTML('beforeend', `<small>${lab[id]}</small>`); hb.appendChild(b); } this.$('hud').appendChild(hb); }
     this.whoWire(this.$('look')); c('bPlay', 'play'); c('bRes', 'resume'); c('bRe', 'restart'); c('bAgain', 'restart'); c('bMenu', 'menu'); c('bMenu2', 'menu'); c('pauseB', 'pause'); c('bSnd', 'sound'); c('bQ', 'quality'); c('bSay', 'says'); this.$('sayB').addEventListener('click', () => { this.toggleSays(); this.$('sayB').blur(); }); this.$('sayG').addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) { this.onSay(+b.dataset.q!); b.blur(); } }); this.$('sayM').addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) { this.onMute(b.dataset.id!); b.blur(); } }); c('viewB', 'view'); c('bSurv', 'survive'); c('buildB', 'build'); c('pieceB', 'piece'); c('bIsle', 'isle'); c('bagB', 'bag'); c('invX', 'bag'); for (const id of ['slots', 'slots2']) this.$(id).addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) { this.onItem(b.dataset.k as keyof Bag, id === 'slots2'); b.blur(); } }); for (const b of this.$('clist').querySelectorAll('button')) b.addEventListener('click', () => { this.onCraft(+b.dataset.i!); b.blur(); }); this.$('ctabs').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-tab]'); if (b) { this.craftTab(b.dataset.tab as 'tool'); b.blur(); } });
     this.$('bCoop').addEventListener('click', () => this.lobby('form')); this.$('lobby').addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) this.lobbyDo(b.dataset.l!); }); this.$('lCode').addEventListener('keydown', e => { if (e.key === 'Enter') this.lobbyDo('join'); });
     this.map = this.$('map') as HTMLCanvasElement; this.setTouch(matchMedia('(pointer:coarse)').matches);
