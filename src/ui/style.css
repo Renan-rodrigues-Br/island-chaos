@@ -228,3 +228,16 @@ body:not(.touch) #bctl button{position:static;width:48px;height:48px;font-size:2
 #bctl [data-b=redo]{right:calc(78px + var(--sr,0px));bottom:calc(220px + var(--sb,0px))}
 #bctl [data-b=exit]{right:calc(22px + var(--sr,0px));bottom:calc(250px + var(--sb,0px))}
 }
+
+/* ===== Retrato: tela limpa ===== */
+@media (orientation:portrait){
+.stats{gap:8px;flex-wrap:wrap;row-gap:2px;max-width:calc(100vw - 130px)}.stats div{gap:4px}.num,.two .num{font-size:19px;-webkit-text-stroke:3.5px var(--ink)}.stats svg{width:21px;height:21px}#hp svg{width:21px;height:21px}#dnI{font-size:17px}.two{margin-top:3px}
+#map{width:84px;height:84px;border-width:3px}
+.corner{flex-direction:column;align-items:flex-end;gap:6px}.corner .btns{flex-direction:column;gap:6px}.corner .btns button{width:40px;height:40px}
+#hotbar,.touch #hotbar{left:auto;right:calc(8px + var(--sr));top:calc(196px + var(--st));bottom:auto;transform:none;flex-direction:column;gap:6px;padding:4px;border-radius:16px;background:#0d3b4f44}
+#hotbar button{width:48px;height:50px;border-radius:13px;border-width:2px}#hotbar button svg{width:22px;height:22px}#hotbar small{font-size:8.5px}
+#guide{top:calc(84px + var(--st,0px));left:calc(8px + var(--sl,0px));max-width:calc(100vw - 150px);padding:4px 5px 4px 6px;gap:6px;font-size:12.5px;border-width:2px;border-radius:13px}
+#guide b{font-size:24px}#guide i{font-size:9.5px}#guide .say{width:30px;height:30px;font-size:14px}#guide u{margin-top:3px;gap:3px}#guide s{width:7px;height:7px}#guide.pop{animation:none}
+#prompt{font-size:14px;padding:4px 10px}
+}
+@media (orientation:portrait){#bld,.touch #bld{left:calc(8px + var(--sl,0px));transform:none;width:calc(100vw - 72px)}}
