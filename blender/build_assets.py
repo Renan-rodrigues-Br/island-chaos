@@ -242,6 +242,39 @@ P=[cyl((0,0,1.0),.028,.01,2.5,'2B3A55',v=8,col2='4A6A9A'), cyl((0,0,-.05),.042,.
 for k in range(4): P.append(tor((0,.035,.6+k*.5),.03-.004*k,.006,'DDDDDD',rot=(math.pi/2,0,0),M=8,m=4))
 join('rod1',P)
 join('bobber',[sph((0,0,.04),(.11,.11,.09),'E8432E',s=12), sph((0,0,-.05),(.1,.1,.08),'FFFFFF',s=12), cyl((0,0,.16),.012,.012,.12,'FFD23F',v=6)])
+# ---------- PECAS DE CONSTRUCAO (grade de 2 m; origem no centro da base; frente = -y) ----------
+BB,BB2,TH,TH2,WD,WD2,WD3='C9A25A','E0BE72','D8B45A','A8823A','A86E3C','7A4A26','C08A52'
+P=[box((x,0,-.08),(.2,2,.14),BB if k%2 else BB2,bev=.02,seg=1) for k,x in enumerate([-.9+i*.2 for i in range(10)])]
+P+=[box((0,y,-.17),(2,.12,.08),BB2,bev=.01,seg=1) for y in(-.8,.8)]+[cyl((x,y,-.5),.07,.07,.8,WD2,v=6) for x in(-.85,.85) for y in(-.85,.85)]
+join('pc_floor1',P)
+P=[box((0,0,-.1),(2,2,.2),WD,bev=.02,seg=1)]+[box((0,y,.002),(1.98,.02,.005),WD2,bev=0) for y in(-.5,0,.5)]+[cyl((x,y,-.6),.09,.09,.9,WD2,v=6) for x in(-.85,.85) for y in(-.85,.85)]
+join('pc_floor2',P)
+P=[cyl((x,0,1.2),.07,.07,2.4,WD2,v=6) for x in(-.93,.93)]+[box((0,0,1.2),(1.8,.14,2.3),TH,bev=.03,seg=1,col2=TH2)]
+P+=[box((0,0,z),(1.86,.18,.06),TH2,bev=.01,seg=1) for z in(.45,1.2,1.95)]
+join('pc_wall1',P)
+P=[box((0,0,1.2),(2,.16,2.4),WD,bev=.02,seg=1)]+[box((x,-.085,1.2),(.06,.01,2.38),WD2,bev=0) for x in(-.5,0,.5)]+[box((x,0,1.2),(.12,.2,2.4),WD2,bev=.01,seg=1) for x in(-.95,.95)]
+join('pc_wall2',P)
+P=[box((0,0,.4),(2,.16,.8),WD,bev=.02,seg=1), box((0,0,2.15),(2,.16,.5),WD,bev=.02,seg=1), box((-.75,0,1.35),(.5,.16,1.1),WD,bev=.02,seg=1), box((.75,0,1.35),(.5,.16,1.1),WD,bev=.02,seg=1)]
+P+=[box((0,0,.82),(1.1,.26,.06),WD3,bev=.01,seg=1), box((0,0,1.35),(.05,.06,1.1),WD2,bev=0), box((0,0,1.35),(1,.06,.05),WD2,bev=0)]+[box((x,0,1.2),(.12,.2,2.4),WD2,bev=.01,seg=1) for x in(-.95,.95)]
+join('pc_window2',P)
+P=[box((-.75,0,1.2),(.5,.16,2.4),WD,bev=.02,seg=1), box((.75,0,1.2),(.5,.16,2.4),WD,bev=.02,seg=1), box((0,0,2.25),(1,.16,.3),WD,bev=.02,seg=1)]+[box((x,0,1.2),(.12,.2,2.4),WD2,bev=.01,seg=1) for x in(-.95,.95)]
+join('pc_door2',P)
+P=[box((.5,0,1.0),(1,.1,2.0),WD3,bev=.02,seg=1)]+[box((.5,-.055,z),(.9,.02,.12),WD2,bev=0) for z in(.4,1.6)]+[sph((.88,-.08,1.0),.05,'FFD23F',s=6)]
+join('pc_doorP',P,(0,0,0))
+P=[box((0,0,.14),(2.3,2.3,.28),TH,bev=.05,seg=1,col2=TH2)]+[box((0,y,.3),(2.2,.12,.08),TH2,bev=.02,seg=1) for y in(-.7,0,.7)]+[box((x,0,.06),(.1,2.3,.16),TH2,bev=.02,seg=1) for x in(-1.1,1.1)]
+join('pc_roof1',P)
+P=[box((0,0,.1),(2.2,2.2,.2),WD,bev=.02,seg=1)]+[box((x,0,.24),(.36,2.24,.1),WD3 if k%2 else WD2,bev=.02,seg=1) for k,x in enumerate([-.9+i*.45 for i in range(5)])]
+join('pc_roof2',P)
+P=[]
+for i in range(6): P+=[box((0,1.667-i*.667,(i+1)*.4-.07),(1.8,.69,.14),WD3 if i%2 else WD,bev=.02,seg=1), box((0,1.667-i*.667,(i+1)*.2-.1),(1.7,.6,max(.05,(i+1)*.4-.2)),WD2,bev=0)]
+for x in(-.95,.95): P+=[box((x,0,1.75),(.1,4.6,.12),WD2,bev=.01,seg=1,rot=(-.54,0,0))]+[cyl((x,y,1.2-y*.6+.25),.05,.05,1.0,WD2,v=6) for y in(1.6,0,-1.6)]
+join('pc_stairs2',P)
+P=[cyl((x,0,.55),.07,.06,1.1,WD2,v=6) for x in(-.95,0,.95)]+[box((0,0,z),(2,.08,.1),WD,bev=.01,seg=1) for z in(.4,.85)]
+join('pc_fence1',P)
+P=[cyl((0,0,.7),.05,.04,1.4,WD2,v=6), cyl((0,0,1.45),.09,.06,.14,'5A3A1A',v=8), sph((0,0,1.62),(.12,.12,.2),'FF9A2A',s=8), sph((0,0,1.66),(.07,.07,.13),'FFE08A',s=6)]
+join('pc_torch',P)
+P=[box((0,0,.15),(1.1,2.1,.3),WD2,bev=.03,seg=1), box((0,0,.36),(1,1.95,.16),'5DBA4A',bev=.06,seg=1,col2='8ED86A'), box((0,.82,.48),(.8,.34,.12),'F4EEDC',bev=.05,seg=1)]
+join('pc_bed1',P)
 join('coconut',[sph((0,0,0),.17,'6B3F20',s=12,col2='9A6436')]+[sph((x,-.145,y),.026,'2E1A0E',s=7) for x,y in((-.05,.05),(.05,.05),(0,-.03))])
 join('cannon',[cyl((0,-.28,.36),.15,.2,.85,'3A3F4C',rot=(math.pi/2-.16,0,0),v=14,bev=.03), tor((0,-.69,.43),.16,.045,SO,rot=(math.pi/2-.16,0,0)), tor((0,-.1,.33),.185,.035,SO,rot=(math.pi/2-.16,0,0)), box((0,0,.12),(.42,.6,.22),W1,bev=.04,smooth=False,col2=W2), sph((0,.17,.29),.17,'3A3F4C',s=12)])
 join('heart',[sph((-.12,0,.1),(.17,.1,.17),'FF3B5C',s=12), sph((.12,0,.1),(.17,.1,.17),'FF3B5C',s=12), cyl((0,0,-.1),.0,.265,.34,'FF3B5C',v=14)])

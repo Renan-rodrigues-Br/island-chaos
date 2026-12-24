@@ -11,7 +11,7 @@ export type PlayerId = string;
 export const LOCAL: PlayerId = 'p1';
 export type Command =
   | { t: 'say'; q: number } | { t: 'hurt'; d: number } | { t: 'strike'; ids: number[]; stomp?: boolean } | { t: 'throw'; f: [number, number, number]; to: [number, number, number]; T: number; can: boolean } | { t: 'helm' } | { t: 'reap'; node: number }
-  | { t: 'open'; chest: number } | { t: 'catch'; k: number } | { t: 'board' } | { t: 'leave' }
+  | { t: 'open'; chest: number } | { t: 'catch'; k: number } | { t: 'bp'; k: number; x: number; y: number; z: number; r: number } | { t: 'br'; id: number; undo?: boolean } | { t: 'bd'; id: number } | { t: 'board' } | { t: 'leave' }
   | { t: 'light'; fire: number } | { t: 'craft'; id: CraftId; x: number; z: number } | { t: 'hit'; node: number } | { t: 'climb'; node: number } | { t: 'ladder'; struct: number } | { t: 'cook'; fire: number } | { t: 'grab'; fire: number }
   | { t: 'take'; item: number } | { t: 'eat'; k?: 'fruit' | 'roast' } | { t: 'pets'; k: [string, number][] } | { t: 'tame'; pet: number } | { t: 'ride'; pet: number } | { t: 'toss'; k: keyof Bag } | { t: 'store'; k: keyof Bag } | { t: 'fetch'; k: keyof Bag };
 type V2 = [number, number];

@@ -1,13 +1,13 @@
 import type { Crabs } from '../enemies/Crabs';
 import type { EventManager } from '../events/EventManager';
-export type Mode = 'adventure' | 'survival';
+export type Mode = 'adventure' | 'survival' | 'island';
 /** Dita o ritmo: no modo Sobrevivencia cada nivel traz desastres mais juntos e invasoes maiores. */
 export class Director {
   mode: Mode = 'adventure'; level = 1; /** segundo em que o modo Sobrevivencia comecou nesta partida */ private start = 0; private raid = 0; onLevel: (n: number) => void = () => {}; onRaid: () => void = () => {};
   constructor(private ev: EventManager, private crabs: Crabs) {}
   /** Multiplica a frequencia de raios e pedras. */
   get heat() { return 1 + (this.level - 1) * .14; }
-  reset(m: Mode) { this.mode = m; this.level = 1; this.start = 0; this.raid = 30; this.ev.pace = m === 'survival' ? .8 : 1; }
+  reset(m: Mode) { this.mode = m; this.level = 1; this.start = 0; this.raid = 30; this.ev.pace = m === 'survival' ? .8 : m === 'island' ? 1.6 : 1; }
   /** Cliente ou herdeiro: acompanha o nivel da partida. */
   follow(level: number) { if (level === this.level) return; const up = level > this.level; this.level = level; if (up && this.mode === 'survival') this.onLevel(level); }
   /** Achou os 4 tesouros: a partida segue, agora com dificuldade crescente. */

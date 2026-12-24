@@ -97,3 +97,13 @@ Montaria: na onça o boneco senta com as pernas para os lados e as mãos à fren
 Vara de pescar (nível 2, bancada 1: 3 madeiras e 2 folhas) e molinete (nível 6, bancada 2: 2 ferros, 2 madeiras e 2 folhas). De frente para a água, "🎣 Pescar" arremessa; quando morde, toque ⚔️ para fisgar e segure ⚔️ para puxar. Na luta o peixe dispara e puxa: se a linha passa do limite por um tempo ela arrebenta, se a linha acaba ele escapa, e puxar para o lado contrário dele cansa o peixe. Peixes por profundidade: sardinha (raso), robalo (médio), garoupa (fundo), atum (alto-mar ou barco, molinete), peixe dourado (noite, molinete, +15 conchas). O baú afundado (bolhas no mar entre a ilha e a Ilha Negra) só sai com molinete e dá ferro, obsidiana e pederneira. Dá para pescar do barco parado. A luta roda no aparelho de quem pesca; o anfitrião confere a captura (vara, intervalo, baú ainda no fundo). Missão do dia: pescar 3 peixes.
 
 Papagaio: voa ao lado do dono, à altura da cabeça, sem cobrir o rosto.
+
+## Construção 2.0 — entrega 2A
+
+Modo construção com peças numa grade de 2 m (andar de 2,4 m). Ele abre pelo botão 🧱 ou pela tecla N. Barra com as categorias Estruturas, Defesa e Decoração; cada peça mostra o custo, o material que falta e o nível em que libera. O fantasma fica verde quando a peça cabe e vermelho quando não, e o aviso diz o motivo: água, chão torto, já ocupado, sem apoio ou perto de algo. Controles: ↻ gira 90° (R), ⬆⬇ muda o andar (E/Q), ✅ ou o botão de golpe coloca, 🗑️ remove (X), ↶ desfaz e ↷ refaz (Ctrl+Z/Ctrl+Y), ✖ sai (Esc).
+
+Encaixe: o piso vai no centro da célula e na altura do piso vizinho ou do topo das paredes; a parede vai na borda, em cima do piso ou de outra parede; o telhado vai no topo das paredes; a escada ocupa 2 células e sobe um andar. Peças: piso de bambu e de madeira, parede de palha e de madeira, janela, porta que abre, escada, telhado de palha e de madeira, cerca, tocha (espanta monstros da noite) e cama. As de madeira pedem nível 4 e bancada 1. O material sai da mochila e, perto do acampamento, do baú. Desfazer em até 60 s devolve tudo; remover depois devolve metade. Telhado construído protege de pedra e raio como a tenda.
+
+Rede: os comandos `bp`, `br` e `bd` são conferidos pelo anfitrião, que refaz a mesma conta de encaixe (`src/building/Placement.ts`); a lista de peças vai no pacote de estado. Desenho com uma malha instanciada por modelo (`src/building/Pieces.ts`), limite de 600 peças.
+
+Ilha Própria (modo novo no menu e na sala): mundo que fica salvo no aparelho do dono da ilha (`island-chaos:isle1`: semente, peças, baú e hora), sem fim de jogo (quem cai volta no acampamento), desastres mais espaçados. Aventura e Sobrevivência também têm as peças, mas sem salvar.
