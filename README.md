@@ -122,3 +122,7 @@ Ilha Própria (modo novo no menu e na sala): mundo que fica salvo no aparelho do
 ## Menino e menina
 
 Só os personagens em estilo desenho: Menina (Aventureira) e Menino (Aventureiro), modelos próprios feitos na Meshy com esqueleto Mixamo e 9 animações. Na primeira vez o jogo pergunta "Quem vai jogar?" com dois cartões grandes, a menina de um lado e o menino do outro, e quatro bolinhas de cor da camiseta embaixo; o mesmo seletor fica no menu. Os visuais 16 a 23 em `Looks.ts` (16 e 18 a 20 menino; 17 e 21 a 23 menina); as cores trocam só a camiseta (`tintShirt`). Saves com bonecos antigos (0 a 15, escondidos) viram o novo do mesmo gênero. No cooperativo quem repete visual recebe a próxima cor livre. Fotos dos cartões em `src/assets/pk/`. `WHO=boy python3 blender/merge_any.py` junta os GLB da Meshy (em `blender/boy` e `blender/girl`, fora do git por tamanho) em `src/assets/hero_boy.glb/.jpg`.
+
+## Guia para crianças
+
+Na primeira partida um papagaio dá boas-vindas e ensina em 3 toques: andar (maozinha no joystick), bater (maozinha no remo) e seguir as setinhas. Depois vêm as 9 missões em ordem (`progression/guide.ts`): setinhas amarelas no chão e uma seta grande pulando sobre o alvo (`progression/Trail.ts`), a maozinha 👆 aponta o botão certo (martelo, 🧱, usar, bater), cada missão feita solta confete e "Muito bem!", e o 🔊 lê a frase em voz alta. Tocar no cartão abre a lista de todas as missões (feitas, a de agora e as próximas). No barco o boneco senta no banco; o capitão sem motor rema com o remo na mão (`BOAT` em `PlayerView.ts`).
